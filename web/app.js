@@ -131,7 +131,8 @@
   }
   function boardItem(x, dateKey) {
     var k = dateKey + "/" + x.id, open = state.boardAll ? state.boardOpen[k] !== false : !!state.boardOpen[k];
-    var l = x.latest || {}, out = isNew(x);
+    // "발표됨"은 이 일정의 날짜 이후에 새 자료가 들어온 경우에만 붙인다. 지난주에 들어온 자료가 이번 주의 아직 오지 않은 일정에 붙으면 안 된다.
+    var l = x.latest || {}, out = isNew(x) && String(l.newOn).slice(0, 10) >= dateKey;
     var num = function (v) { return v === null || v === undefined ? "—" : fmt(v, 2) + esc(l.unit || ""); };
     var html = '<div class="bitem"><div class="brow"><button type="button" class="bname" data-go="' + esc(x.id) + '">' + esc(x.name) + (out ? '<span class="bdone' + (isFresh(x.id, dateKey) ? " fresh" : "") + '">발표됨</span>' : "") + "</button>" +
       '<button type="button" class="btog" data-tog="' + esc(k) + '" aria-expanded="' + open + '" aria-label="' + esc(x.name) + " 수치 " + (open ? "접기" : "펼치기") + '"><svg class="chev' + (open ? "" : " shut") + '" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l4 4 4-4"></path></svg></button></div>';
