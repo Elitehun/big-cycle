@@ -48,6 +48,7 @@
       if (saved.panelOpen === false) state.panelOpen = false;
       if (!(AI_CAT in state.open)) { state.open[AI_CAT] = true; state.open[AI_CAT + "/번 돈 대비 투자"] = true; }
       if (saved.boardAll) state.boardAll = true;
+      if ([-1, 0, 1, "all"].indexOf(saved.boardWeek) >= 0) state.boardWeek = saved.boardWeek;
       if ([24, 48, 120].indexOf(saved.quadRange) >= 0) state.quadRange = saved.quadRange;
       if (saved.boardOpen && typeof saved.boardOpen === "object") state.boardOpen = saved.boardOpen;
     }
@@ -129,19 +130,25 @@
       try { var keep = {}, ks = Object.keys(seenDone); ks.slice(Math.max(0, ks.length - 200)).forEach(function (q) { keep[q] = 1; }); localStorage.setItem(SEEN_KEY, JSON.stringify(keep)); } catch (e) { /* 무시 */ } }
     return !!freshNow[k] && Date.now() < freshUntil;
   }
-  function boardItem(x, dateKey) {
+  function boardItem(x, dateKey, laterDates, pastKey) {
     var k = dateKey + "/" + x.id, open = state.boardAll ? state.boardOpen[k] !== false : !!state.boardOpen[k];
-    // "발표됨"은 이 일정의 날짜 이후에 새 자료가 들어온 경우에만 붙인다. 지난주에 들어온 자료가 이번 주의 아직 오지 않은 일정에 붙으면 안 된다.
-    var l = x.latest || {}, out = isNew(x) && String(l.newOn).slice(0, 10) >= dateKey;
+    // "발표됨": 이 일정의 날짜 이후에 새 자료가 들어왔거나, 날짜가 이틀 넘게 지났으면 붙인다.
+    // 지난주에 들어온 자료가 이번 주의 아직 오지 않은 일정에 붙으면 안 된다.
+    var l = x.latest || {}, seen = l.newOn ? String(l.newOn).slice(0, 10) : "";
+    var bySeen = !!seen && seen >= dateKey, out = bySeen || dateKey <= pastKey;
+    // 이 일정 뒤에 같은 지표가 또 발표됐으면(매주 지표의 지난주 칸) 지금의 최신 값은 이 일정의 값이 아니다
+    var later = (laterDates || []).filter(function (d) { return d > dateKey && !!seen && d <= seen; }).length;
     var num = function (v) { return v === null || v === undefined ? "—" : fmt(v, 2) + esc(l.unit || ""); };
-    var html = '<div class="bitem"><div class="brow"><button type="button" class="bname" data-go="' + esc(x.id) + '">' + esc(x.name) + (out ? '<span class="bdone' + (isFresh(x.id, dateKey) ? " fresh" : "") + '">발표됨</span>' : "") + "</button>" +
+    var html = '<div class="bitem"><div class="brow"><button type="button" class="bname" data-go="' + esc(x.id) + '">' + esc(x.name) + (out ? '<span class="bdone' + (bySeen && isNew(x) && isFresh(x.id, dateKey) ? " fresh" : "") + '">발표됨</span>' : "") + "</button>" +
       '<button type="button" class="btog" data-tog="' + esc(k) + '" aria-expanded="' + open + '" aria-label="' + esc(x.name) + " 수치 " + (open ? "접기" : "펼치기") + '"><svg class="chev' + (open ? "" : " shut") + '" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l4 4 4-4"></path></svg></button></div>';
     if (open) {
       var short = function (o) { return whenLabel(o).replace(/^\d{4}년 /, ""); };
-      var prevV = out ? l.prevValue : l.value, prevW = out ? (l.prevMonth ? short({ month: l.prevMonth, freq: l.freq }) : "") : short(l);
+      var actV = !out ? null : later === 0 ? l.value : later === 1 ? l.prevValue : null;
+      var actW = !out ? "" : later === 0 ? short(l) : later === 1 && l.prevMonth ? short({ month: l.prevMonth, freq: l.freq }) : "";
+      var prevV = !out ? l.value : later === 0 ? l.prevValue : null, prevW = !out ? short(l) : later === 0 && l.prevMonth ? short({ month: l.prevMonth, freq: l.freq }) : "";
       html += '<dl class="bnum"><dt class="bkind">' + esc(x.transform || "값") + "</dt><dd></dd>" +
         "<dt>직전</dt><dd>" + num(prevV) + (prevW ? ' <span class="bwhen">' + esc(prevW) + "</span>" : "") + "</dd>" +
-        '<dt class="bact">실제</dt><dd class="bact">' + (out ? num(l.value) + ' <span class="bwhen">' + esc(short(l)) + "</span>" : '<span class="bwait">발표 전</span>') + "</dd></dl>";
+        '<dt class="bact">실제</dt><dd class="bact">' + (out ? num(actV) + (actW ? ' <span class="bwhen">' + esc(actW) + "</span>" : "") : '<span class="bwait">발표 전</span>') + "</dd></dl>";
     }
     return html + "</div>";
   }
@@ -151,24 +158,35 @@
     var iso = function (d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
     var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var mon = new Date(today); mon.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-    var allOpen = !!state.boardAll;
-    var head = '<div class="board-head"><h2>이번 주 발표 일정</h2><button type="button" class="ball" data-all="1" aria-pressed="' + allOpen + '">' + (allOpen ? "수치 모두 접기" : "수치 모두 펼치기") + '</button><p class="muted">' + (sc && sc.fetched ? "미국 현지 날짜 기준 · 일정 확인 " + esc(sc.fetched.slice(0, 10)) : "") + "</p></div>";
+    var two = new Date(today); two.setDate(today.getDate() - 2); var pastKey = iso(two);
+    var allOpen = !!state.boardAll, wk = state.boardWeek === undefined ? 0 : state.boardWeek;
+    var seg = [[-1, "지난주"], [0, "이번 주"], [1, "다음 주"], ["all", "3주 모두"]].map(function (o) { return '<button type="button" class="btn sm" data-week="' + o[0] + '" aria-pressed="' + (String(wk) === String(o[0])) + '">' + o[1] + "</button>"; }).join("");
+    var head = '<div class="board-head"><h2>발표 일정</h2><div class="seg" role="group" aria-label="보는 주">' + seg + '</div><button type="button" class="ball" data-all="1" aria-pressed="' + allOpen + '">' + (allOpen ? "수치 모두 접기" : "수치 모두 펼치기") + '</button><p class="muted">' + (sc && sc.fetched ? "미국 현지 날짜 기준 · 일정 확인 " + esc(sc.fetched.slice(0, 10)) : "") + "</p></div>";
     if (!sc || !sc.items) { box.innerHTML = head + '<p class="board-msg">발표 일정을 아직 받지 못했습니다. FRED 키를 넣고 자료를 만들면 표시됩니다.</p>'; return; }
-    var byDate = {};
-    sc.items.forEach(function (it) { var a = byDate[it.date] || (byDate[it.date] = []); it.ids.forEach(function (id) { if (byId[id] && a.indexOf(id) < 0) a.push(id); }); });
-    var names = ["월", "화", "수", "목", "금", "토", "일"], cols = "", total = 0, tIso = iso(today);
-    for (var i = 0; i < 7; i++) {
-      var d = new Date(mon); d.setDate(mon.getDate() + i);
-      var key = iso(d), ids = byDate[key] || [];
-      if (i > 4 && !ids.length) continue;
-      total += ids.length;
-      var cls = key === tIso ? " today" : key < tIso ? " past" : "";
-      cols += '<div class="bday' + cls + (ids.length ? "" : " empty") + '"><h3>' + names[i] + " " + (d.getMonth() + 1) + "/" + d.getDate() + (key === tIso ? " · 오늘" : "") + "</h3>" +
-        (ids.length ? ids.map(function (id) { return boardItem(byId[id], key); }).join("") : '<p class="muted">—</p>') + "</div>";
-    }
-    var stale = sc.to && tIso > sc.to;
-    box.innerHTML = head + (stale ? '<p class="board-msg">받아둔 일정이 오래됐습니다. 자료를 갱신하면 이번 주 일정이 표시됩니다.</p>'
-      : '<div class="board-days">' + cols + "</div>" + (total ? "" : '<p class="board-msg">이번 주에 예정된 발표가 없습니다.</p>'));
+    var byDate = {}, datesOf = {};
+    sc.items.forEach(function (it) { var a = byDate[it.date] || (byDate[it.date] = []); it.ids.forEach(function (id) { if (!byId[id]) return; if (a.indexOf(id) < 0) a.push(id); var q = datesOf[id] || (datesOf[id] = []); if (q.indexOf(it.date) < 0) q.push(it.date); }); });
+    var names = ["월", "화", "수", "목", "금", "토", "일"], tIso = iso(today);
+    var week = function (off) {
+      var cols = "", total = 0, first = new Date(mon); first.setDate(mon.getDate() + off * 7);
+      for (var i = 0; i < 7; i++) {
+        var d = new Date(first); d.setDate(first.getDate() + i);
+        var key = iso(d), ids = byDate[key] || [];
+        if (i > 4 && !ids.length) continue;
+        total += ids.length;
+        var cls = key === tIso ? " today" : key < tIso ? " past" : "";
+        cols += '<div class="bday' + cls + (ids.length ? "" : " empty") + '"><h3>' + names[i] + " " + (d.getMonth() + 1) + "/" + d.getDate() + (key === tIso ? " · 오늘" : "") + "</h3>" +
+          (ids.length ? ids.map(function (id) { return boardItem(byId[id], key, datesOf[id], pastKey); }).join("") : '<p class="muted">—</p>') + "</div>";
+      }
+      var fri = new Date(first); fri.setDate(first.getDate() + 4);
+      var covered = (!sc.from || iso(fri) >= sc.from) && (!sc.to || iso(first) <= sc.to);
+      return { label: (off < 0 ? "지난주" : off > 0 ? "다음 주" : "이번 주") + " " + (first.getMonth() + 1) + "/" + first.getDate() + "~" + (fri.getMonth() + 1) + "/" + fri.getDate(),
+        html: '<div class="board-days">' + cols + "</div>" + (total ? "" : '<p class="board-msg">' + (covered ? "이 주에 예정된 발표가 없습니다." : "이 주의 일정은 아직 받지 못했습니다. 다음 자료 갱신 때 채워집니다.") + "</p>") };
+    };
+    var stale = sc.to && tIso > sc.to, body;
+    if (stale) body = '<p class="board-msg">받아둔 일정이 오래됐습니다. 자료를 갱신하면 일정이 표시됩니다.</p>';
+    else if (wk === "all") body = [-1, 0, 1].map(function (o) { var w = week(o); return '<h3 class="bweek">' + esc(w.label) + "</h3>" + w.html; }).join("");
+    else { var w1 = week(Number(wk)); body = '<h3 class="bweek">' + esc(w1.label) + "</h3>" + w1.html; }
+    box.innerHTML = head + body;
   }
   function renderNews() {
     var box = $("news"), list = D.indicators.filter(isNew);
@@ -694,6 +712,8 @@
   $("board").addEventListener("click", function (ev) {
     var go = ev.target.closest("button[data-go]"), tog = ev.target.closest("button[data-tog]"), all = ev.target.closest("button[data-all]");
     if (go) { jumpTo(go.getAttribute("data-go")); return; }
+    var wkb = ev.target.closest("button[data-week]");
+    if (wkb) { var wv = wkb.getAttribute("data-week"); state.boardWeek = wv === "all" ? "all" : Number(wv); save(); renderBoard(); var b3 = document.querySelector('#board button[data-week="' + wv + '"]'); if (b3) b3.focus(); return; }
     if (tog) {
       var k = tog.getAttribute("data-tog"), cur = state.boardAll ? state.boardOpen[k] !== false : !!state.boardOpen[k];
       state.boardOpen[k] = !cur; save(); renderBoard();

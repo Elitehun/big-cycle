@@ -79,8 +79,8 @@ async function buildSchedule(inds, apiKey) {
     if (SAVE_STATE) await writeFile(mapFile, JSON.stringify(map, null, 1), "utf8");
 
     const now = new Date(), mon = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-    mon.setUTCDate(mon.getUTCDate() - ((mon.getUTCDay() + 6) % 7) - 1);   // 한국 시각과의 차이를 감안해 하루 앞에서 시작
-    const end = new Date(mon); end.setUTCDate(end.getUTCDate() + 22);
+    mon.setUTCDate(mon.getUTCDate() - ((mon.getUTCDay() + 6) % 7) - 8);   // 지난주 월요일의 하루 앞에서 시작(지난주·이번 주·다음 주를 보여 준다. 하루는 한국 시각과의 차이를 감안한 여유)
+    const end = new Date(mon); end.setUTCDate(end.getUTCDate() + 23);      // 다음 주 일요일의 하루 뒤까지
     const from = isoDay(mon), to = isoDay(end);
     const inWindow = (list) => (list || []).filter((r) => r.date >= from && r.date <= to);
     const base = { include_release_dates_with_no_data: "true", realtime_start: from, realtime_end: "9999-12-31", order_by: "release_date", limit: "1000" };
@@ -458,6 +458,15 @@ async function main() {
     for (const x of quad.stats) console.log(`  ${x.name}: 기간 ${x.share}% · 이후 1년 나스닥 평균 ${x.mean}% · 손실 확률 ${x.neg}% (${x.n}개월)`);
   }
   if (notes.length) { console.log("\n알림:"); for (const x of notes) console.log("  - " + x); }
+
+  // 검증 보고서(web/audit.html): 깃허브에서 자료를 만들 때마다, 또는 --audit 를 붙였을 때 만든다. 실패해도 화면 만들기는 멈추지 않는다.
+  if (process.env.GITHUB_ACTIONS || process.argv.includes("--audit")) {
+    try {
+      const { runAudit } = await import("./audit.mjs");
+      const res = await runAudit();
+      console.log("\n검증 보고서(web/audit.html):"); for (const [name, grade, text] of res) console.log(`  [${grade}] ${name}: ${text}`);
+    } catch (e) { console.log("\n검증 보고서를 만들지 못했습니다: " + e.message); }
+  }
 }
 
 main().catch((e) => { console.error("오류:", e.message); process.exit(1); });
