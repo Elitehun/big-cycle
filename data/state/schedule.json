@@ -1,8 +1,89 @@
 {
- "fetched": "2026-11-30T08:38:50.997Z",
- "from": "2026-11-29",
- "to": "2026-12-21",
+ "fetched": "2026-11-30T08:53:58.404Z",
+ "from": "2026-11-22",
+ "to": "2026-12-15",
  "items": [
+  {
+   "date": "2026-11-24",
+   "release": "An Arbitrage-Free Three-Factor Term Structure Model and the Recent Behavior of Long-Term Yields and Distant-Horizon Forward Rates",
+   "ids": [
+    "term_premium_10y"
+   ]
+  },
+  {
+   "date": "2026-11-24",
+   "release": "G.17 Industrial Production and Capacity Utilization",
+   "ids": [
+    "industrial_production"
+   ]
+  },
+  {
+   "date": "2026-11-24",
+   "release": "H.6 Money Stock Measures",
+   "ids": [
+    "real_m2"
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "release": "Chicago Fed National Financial Conditions Index",
+   "ids": [
+    "nfci"
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "release": "Gross Domestic Product",
+   "ids": [
+    "fiscal_deficit",
+    "mcap_gdp"
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "release": "New Residential Construction",
+   "ids": [
+    "building_permits"
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "release": "Personal Income and Outlays",
+   "ids": [
+    "real_income_ex_transfers",
+    "core_pce"
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "release": "Supplemental Estimates, Underlying Detail Tables, Spliced Series",
+   "ids": [
+    "real_mfg_trade_sales"
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "release": "Unemployment Insurance Weekly Claims Report",
+   "ids": [
+    "initial_claims"
+   ]
+  },
+  {
+   "date": "2026-11-27",
+   "release": "H.4.1 Factors Affecting Reserve Balances",
+   "ids": [
+    "fed_net_liquidity",
+    "reserve_balances"
+   ]
+  },
+  {
+   "date": "2026-11-27",
+   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
+   "ids": [
+    "ci_loans",
+    "bank_credit"
+   ]
+  },
   {
    "date": "2026-12-02",
    "release": "Chicago Fed National Financial Conditions Index",
@@ -100,65 +181,6 @@
    "ids": [
     "ci_loans",
     "bank_credit"
-   ]
-  },
-  {
-   "date": "2026-12-16",
-   "release": "Chicago Fed National Financial Conditions Index",
-   "ids": [
-    "nfci"
-   ]
-  },
-  {
-   "date": "2026-12-16",
-   "release": "G.17 Industrial Production and Capacity Utilization",
-   "ids": [
-    "industrial_production"
-   ]
-  },
-  {
-   "date": "2026-12-17",
-   "release": "H.4.1 Factors Affecting Reserve Balances",
-   "ids": [
-    "fed_net_liquidity",
-    "reserve_balances"
-   ]
-  },
-  {
-   "date": "2026-12-17",
-   "release": "Manufacturing Business Outlook Survey",
-   "ids": [
-    "philly_fed_mfg"
-   ]
-  },
-  {
-   "date": "2026-12-17",
-   "release": "New Residential Construction",
-   "ids": [
-    "building_permits"
-   ]
-  },
-  {
-   "date": "2026-12-17",
-   "release": "Unemployment Insurance Weekly Claims Report",
-   "ids": [
-    "initial_claims"
-   ]
-  },
-  {
-   "date": "2026-12-18",
-   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
-   "ids": [
-    "ci_loans",
-    "bank_credit"
-   ]
-  },
-  {
-   "date": "2026-12-18",
-   "release": "Surveys of Consumers",
-   "ids": [
-    "consumer_sentiment",
-    "infl_expect_michigan"
    ]
   }
  ]
