@@ -1,7 +1,7 @@
 {
  "yield_curve_10y3m": {
-  "obs": "2026-10-01",
-  "seen": null
+  "obs": "2026-11-01",
+  "seen": "2026-12-02"
  },
  "building_permits": {
   "obs": "2026-10-01",
@@ -72,12 +72,12 @@
   "seen": "2026-11-25"
  },
  "fed_funds": {
-  "obs": "2026-10-01",
-  "seen": null
+  "obs": "2026-11-01",
+  "seen": "2026-12-02"
  },
  "baa_spread": {
-  "obs": "2026-10-01",
-  "seen": null
+  "obs": "2026-11-01",
+  "seen": "2026-12-02"
  },
  "lending_standards": {
   "obs": "2026-10-01",
