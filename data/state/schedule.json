@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-03T16:38:46.427Z",
+ "fetched": "2026-12-03T21:35:21.717Z",
  "from": "2026-11-22",
  "to": "2026-12-15",
  "items": [
@@ -107,17 +107,17 @@
   },
   {
    "date": "2026-12-03",
-   "release": "Unemployment Insurance Weekly Claims Report",
-   "ids": [
-    "initial_claims"
-   ]
-  },
-  {
-   "date": "2026-12-03",
    "release": "H.4.1 Factors Affecting Reserve Balances",
    "ids": [
     "fed_net_liquidity",
     "reserve_balances"
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "release": "Unemployment Insurance Weekly Claims Report",
+   "ids": [
+    "initial_claims"
    ]
   },
   {
