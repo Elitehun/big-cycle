@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-02T17:29:26.849Z",
+ "fetched": "2026-12-03T16:38:46.427Z",
  "from": "2026-11-22",
  "to": "2026-12-15",
  "items": [
@@ -99,11 +99,10 @@
    ]
   },
   {
-   "date": "2026-12-03",
-   "release": "H.4.1 Factors Affecting Reserve Balances",
+   "date": "2026-12-02",
+   "release": "Spliced Oil Price",
    "ids": [
-    "fed_net_liquidity",
-    "reserve_balances"
+    "wti_oil"
    ]
   },
   {
@@ -111,6 +110,14 @@
    "release": "Unemployment Insurance Weekly Claims Report",
    "ids": [
     "initial_claims"
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "release": "H.4.1 Factors Affecting Reserve Balances",
+   "ids": [
+    "fed_net_liquidity",
+    "reserve_balances"
    ]
   },
   {
