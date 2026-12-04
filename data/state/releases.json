@@ -16,16 +16,16 @@
   "seen": null
  },
  "mfg_weekly_hours": {
-  "obs": "2026-10-01",
-  "seen": null
+  "obs": "2026-11-01",
+  "seen": "2026-12-04"
  },
  "nonfarm_payrolls": {
-  "obs": "2026-10-01",
-  "seen": null
+  "obs": "2026-11-01",
+  "seen": "2026-12-04"
  },
  "sahm_rule": {
-  "obs": "2026-10-01",
-  "seen": null
+  "obs": "2026-11-01",
+  "seen": "2026-12-04"
  },
  "industrial_production": {
   "obs": "2026-10-01",
@@ -40,12 +40,12 @@
   "seen": "2026-11-25"
  },
  "unemployment_rate": {
-  "obs": "2026-10-01",
-  "seen": null
+  "obs": "2026-11-01",
+  "seen": "2026-12-04"
  },
  "unemployment_duration": {
-  "obs": "2026-10-01",
-  "seen": null
+  "obs": "2026-11-01",
+  "seen": "2026-12-04"
  },
  "ci_loans": {
   "obs": "2026-10-01",
@@ -108,8 +108,8 @@
   "seen": "2026-12-03"
  },
  "bank_credit": {
-  "obs": "2026-11-18",
-  "seen": "2026-11-27"
+  "obs": "2026-11-25",
+  "seen": "2026-12-04"
  },
  "fiscal_deficit": {
   "obs": "2026-10-01",
