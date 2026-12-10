@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-09T06:48:25.009Z",
+ "fetched": "2026-12-10T05:05:21.195Z",
  "from": "2026-11-29",
  "to": "2026-12-22",
  "items": [
@@ -62,6 +62,13 @@
    "release": "Sahm Rule Recession Indicator",
    "ids": [
     "sahm_rule"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "release": "An Arbitrage-Free Three-Factor Term Structure Model and the Recent Behavior of Long-Term Yields and Distant-Horizon Forward Rates",
+   "ids": [
+    "term_premium_10y"
    ]
   },
   {
