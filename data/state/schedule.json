@@ -1,69 +1,8 @@
 {
- "fetched": "2026-12-13T09:41:35.558Z",
- "from": "2026-11-29",
- "to": "2026-12-22",
+ "fetched": "2026-12-14T05:07:04.878Z",
+ "from": "2026-12-06",
+ "to": "2026-12-29",
  "items": [
-  {
-   "date": "2026-12-01",
-   "release": "An Arbitrage-Free Three-Factor Term Structure Model and the Recent Behavior of Long-Term Yields and Distant-Horizon Forward Rates",
-   "ids": [
-    "term_premium_10y"
-   ]
-  },
-  {
-   "date": "2026-12-02",
-   "release": "Chicago Fed National Financial Conditions Index",
-   "ids": [
-    "nfci"
-   ]
-  },
-  {
-   "date": "2026-12-02",
-   "release": "Spliced Oil Price",
-   "ids": [
-    "wti_oil"
-   ]
-  },
-  {
-   "date": "2026-12-03",
-   "release": "H.4.1 Factors Affecting Reserve Balances",
-   "ids": [
-    "fed_net_liquidity",
-    "reserve_balances"
-   ]
-  },
-  {
-   "date": "2026-12-03",
-   "release": "Unemployment Insurance Weekly Claims Report",
-   "ids": [
-    "initial_claims"
-   ]
-  },
-  {
-   "date": "2026-12-04",
-   "release": "Employment Situation",
-   "ids": [
-    "mfg_weekly_hours",
-    "nonfarm_payrolls",
-    "unemployment_rate",
-    "unemployment_duration"
-   ]
-  },
-  {
-   "date": "2026-12-04",
-   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
-   "ids": [
-    "ci_loans",
-    "bank_credit"
-   ]
-  },
-  {
-   "date": "2026-12-04",
-   "release": "Sahm Rule Recession Indicator",
-   "ids": [
-    "sahm_rule"
-   ]
-  },
   {
    "date": "2026-12-09",
    "release": "An Arbitrage-Free Three-Factor Term Structure Model and the Recent Behavior of Long-Term Yields and Distant-Horizon Forward Rates",
@@ -187,6 +126,66 @@
    "release": "H.6 Money Stock Measures",
    "ids": [
     "real_m2"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "release": "Chicago Fed National Financial Conditions Index",
+   "ids": [
+    "nfci"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "release": "Gross Domestic Product",
+   "ids": [
+    "fiscal_deficit",
+    "mcap_gdp"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "release": "New Residential Construction",
+   "ids": [
+    "building_permits"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "release": "Personal Income and Outlays",
+   "ids": [
+    "real_income_ex_transfers",
+    "core_pce"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "release": "Supplemental Estimates, Underlying Detail Tables, Spliced Series",
+   "ids": [
+    "real_mfg_trade_sales"
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "release": "H.4.1 Factors Affecting Reserve Balances",
+   "ids": [
+    "fed_net_liquidity",
+    "reserve_balances"
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
+   "ids": [
+    "ci_loans",
+    "bank_credit"
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "release": "Unemployment Insurance Weekly Claims Report",
+   "ids": [
+    "initial_claims"
    ]
   }
  ]
