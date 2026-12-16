@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-15T16:02:59.437Z",
+ "fetched": "2026-12-16T06:59:16.120Z",
  "from": "2026-12-06",
  "to": "2026-12-29",
  "items": [
@@ -60,6 +60,13 @@
    "ids": [
     "ci_loans",
     "bank_credit"
+   ]
+  },
+  {
+   "date": "2026-12-15",
+   "release": "An Arbitrage-Free Three-Factor Term Structure Model and the Recent Behavior of Long-Term Yields and Distant-Horizon Forward Rates",
+   "ids": [
+    "term_premium_10y"
    ]
   },
   {
