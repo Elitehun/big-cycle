@@ -28,8 +28,8 @@
   "seen": "2026-12-04"
  },
  "industrial_production": {
-  "obs": "2026-10-01",
-  "seen": null
+  "obs": "2026-11-01",
+  "seen": "2026-12-16"
  },
  "real_income_ex_transfers": {
   "obs": "2026-10-01",
@@ -96,8 +96,8 @@
   "seen": "2026-12-11"
  },
  "nfci": {
-  "obs": "2026-12-04",
-  "seen": "2026-12-10"
+  "obs": "2026-12-11",
+  "seen": "2026-12-16"
  },
  "fed_net_liquidity": {
   "obs": "2026-12-09",

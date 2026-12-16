@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-16T09:51:54.456Z",
+ "fetched": "2026-12-16T22:13:51.255Z",
  "from": "2026-12-06",
  "to": "2026-12-29",
  "items": [
@@ -174,6 +174,13 @@
   },
   {
    "date": "2026-12-24",
+   "release": "Unemployment Insurance Weekly Claims Report",
+   "ids": [
+    "initial_claims"
+   ]
+  },
+  {
+   "date": "2026-12-28",
    "release": "H.4.1 Factors Affecting Reserve Balances",
    "ids": [
     "fed_net_liquidity",
@@ -181,18 +188,11 @@
    ]
   },
   {
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
    "ids": [
     "ci_loans",
     "bank_credit"
-   ]
-  },
-  {
-   "date": "2026-12-24",
-   "release": "Unemployment Insurance Weekly Claims Report",
-   "ids": [
-    "initial_claims"
    ]
   }
  ]
