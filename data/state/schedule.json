@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-17T02:30:00.259Z",
+ "fetched": "2026-12-17T19:03:18.788Z",
  "from": "2026-12-06",
  "to": "2026-12-29",
  "items": [
@@ -85,14 +85,6 @@
   },
   {
    "date": "2026-12-17",
-   "release": "H.4.1 Factors Affecting Reserve Balances",
-   "ids": [
-    "fed_net_liquidity",
-    "reserve_balances"
-   ]
-  },
-  {
-   "date": "2026-12-17",
    "release": "Manufacturing Business Outlook Survey",
    "ids": [
     "philly_fed_mfg"
@@ -110,6 +102,14 @@
    "release": "Unemployment Insurance Weekly Claims Report",
    "ids": [
     "initial_claims"
+   ]
+  },
+  {
+   "date": "2026-12-17",
+   "release": "H.4.1 Factors Affecting Reserve Balances",
+   "ids": [
+    "fed_net_liquidity",
+    "reserve_balances"
    ]
   },
   {
