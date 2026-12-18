@@ -12,8 +12,8 @@
   "seen": "2026-12-17"
  },
  "consumer_sentiment": {
-  "obs": "2026-10-01",
-  "seen": null
+  "obs": "2026-11-01",
+  "seen": "2026-12-18"
  },
  "mfg_weekly_hours": {
   "obs": "2026-11-01",
@@ -60,8 +60,8 @@
   "seen": "2026-12-11"
  },
  "infl_expect_michigan": {
-  "obs": "2026-10-01",
-  "seen": null
+  "obs": "2026-11-01",
+  "seen": "2026-12-18"
  },
  "wti_oil": {
   "obs": "2026-11-01",
