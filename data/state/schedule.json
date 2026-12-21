@@ -1,67 +1,8 @@
 {
- "fetched": "2026-12-20T18:28:28.434Z",
- "from": "2026-12-06",
- "to": "2026-12-29",
+ "fetched": "2026-12-21T01:18:22.886Z",
+ "from": "2026-12-13",
+ "to": "2027-01-05",
  "items": [
-  {
-   "date": "2026-12-09",
-   "release": "An Arbitrage-Free Three-Factor Term Structure Model and the Recent Behavior of Long-Term Yields and Distant-Horizon Forward Rates",
-   "ids": [
-    "term_premium_10y"
-   ]
-  },
-  {
-   "date": "2026-12-09",
-   "release": "Chicago Fed National Financial Conditions Index",
-   "ids": [
-    "nfci"
-   ]
-  },
-  {
-   "date": "2026-12-10",
-   "release": "Consumer Price Index",
-   "ids": [
-    "cpi",
-    "real_m2"
-   ]
-  },
-  {
-   "date": "2026-12-10",
-   "release": "H.4.1 Factors Affecting Reserve Balances",
-   "ids": [
-    "fed_net_liquidity",
-    "reserve_balances"
-   ]
-  },
-  {
-   "date": "2026-12-10",
-   "release": "Monthly Treasury Statement",
-   "ids": [
-    "fiscal_deficit"
-   ]
-  },
-  {
-   "date": "2026-12-10",
-   "release": "Unemployment Insurance Weekly Claims Report",
-   "ids": [
-    "initial_claims"
-   ]
-  },
-  {
-   "date": "2026-12-10",
-   "release": "Z.1 Financial Accounts of the United States",
-   "ids": [
-    "mcap_gdp"
-   ]
-  },
-  {
-   "date": "2026-12-11",
-   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
-   "ids": [
-    "ci_loans",
-    "bank_credit"
-   ]
-  },
   {
    "date": "2026-12-15",
    "release": "An Arbitrage-Free Three-Factor Term Structure Model and the Recent Behavior of Long-Term Yields and Distant-Horizon Forward Rates",
@@ -193,6 +134,36 @@
    "ids": [
     "ci_loans",
     "bank_credit"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "release": "Chicago Fed National Financial Conditions Index",
+   "ids": [
+    "nfci"
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "release": "H.4.1 Factors Affecting Reserve Balances",
+   "ids": [
+    "fed_net_liquidity",
+    "reserve_balances"
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
+   "ids": [
+    "ci_loans",
+    "bank_credit"
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "release": "Unemployment Insurance Weekly Claims Report",
+   "ids": [
+    "initial_claims"
    ]
   }
  ]
