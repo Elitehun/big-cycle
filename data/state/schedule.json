@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-22T03:21:38.999Z",
+ "fetched": "2026-12-22T20:26:48.261Z",
  "from": "2026-12-13",
  "to": "2027-01-05",
  "items": [
@@ -67,6 +67,13 @@
    "ids": [
     "consumer_sentiment",
     "infl_expect_michigan"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "release": "An Arbitrage-Free Three-Factor Term Structure Model and the Recent Behavior of Long-Term Yields and Distant-Horizon Forward Rates",
+   "ids": [
+    "term_premium_10y"
    ]
   },
   {
