@@ -1,72 +1,67 @@
 {
- "fetched": "2026-12-27T18:54:26.645Z",
- "from": "2026-12-13",
- "to": "2027-01-05",
+ "fetched": "2026-12-28T02:11:32.099Z",
+ "from": "2026-12-20",
+ "to": "2027-01-12",
  "items": [
   {
-   "date": "2026-12-15",
-   "release": "An Arbitrage-Free Three-Factor Term Structure Model and the Recent Behavior of Long-Term Yields and Distant-Horizon Forward Rates",
+   "date": "2026-12-21",
+   "release": "CBOE Market Statistics",
    "ids": [
-    "term_premium_10y"
+    "vix"
    ]
   },
   {
-   "date": "2026-12-16",
-   "release": "Chicago Fed National Financial Conditions Index",
+   "date": "2026-12-21",
+   "release": "H.15 Selected Interest Rates",
    "ids": [
-    "nfci"
+    "yield_curve_10y3m",
+    "fed_funds",
+    "treasury_10y",
+    "real_yield_10y",
+    "baa_spread"
    ]
   },
   {
-   "date": "2026-12-16",
-   "release": "G.17 Industrial Production and Capacity Utilization",
+   "date": "2026-12-21",
+   "release": "ICE BofA Indices",
    "ids": [
-    "industrial_production"
+    "hy_spread",
+    "ig_spread"
    ]
   },
   {
-   "date": "2026-12-17",
-   "release": "H.4.1 Factors Affecting Reserve Balances",
+   "date": "2026-12-21",
+   "release": "Interest Rate on Reserve Balances",
    "ids": [
-    "fed_net_liquidity",
-    "reserve_balances"
+    "funding_stress"
    ]
   },
   {
-   "date": "2026-12-17",
-   "release": "Manufacturing Business Outlook Survey",
+   "date": "2026-12-21",
+   "release": "Interest Rate Spreads",
    "ids": [
-    "philly_fed_mfg"
+    "infl_expect_breakeven"
    ]
   },
   {
-   "date": "2026-12-17",
-   "release": "New Residential Construction",
+   "date": "2026-12-21",
+   "release": "Moody's Daily Corporate Bond Yield Averages",
    "ids": [
-    "building_permits"
+    "baa_spread"
    ]
   },
   {
-   "date": "2026-12-17",
-   "release": "Unemployment Insurance Weekly Claims Report",
+   "date": "2026-12-21",
+   "release": "Secured Overnight Financing Rate Data",
    "ids": [
-    "initial_claims"
+    "funding_stress"
    ]
   },
   {
-   "date": "2026-12-18",
-   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
+   "date": "2026-12-21",
+   "release": "Temporary Open Market Operations",
    "ids": [
-    "ci_loans",
-    "bank_credit"
-   ]
-  },
-  {
-   "date": "2026-12-18",
-   "release": "Surveys of Consumers",
-   "ids": [
-    "consumer_sentiment",
-    "infl_expect_michigan"
+    "fed_net_liquidity"
    ]
   },
   {
@@ -74,6 +69,24 @@
    "release": "An Arbitrage-Free Three-Factor Term Structure Model and the Recent Behavior of Long-Term Yields and Distant-Horizon Forward Rates",
    "ids": [
     "term_premium_10y"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "release": "CBOE Market Statistics",
+   "ids": [
+    "vix"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "release": "H.15 Selected Interest Rates",
+   "ids": [
+    "yield_curve_10y3m",
+    "fed_funds",
+    "treasury_10y",
+    "real_yield_10y",
+    "baa_spread"
    ]
   },
   {
@@ -81,6 +94,56 @@
    "release": "H.6 Money Stock Measures",
    "ids": [
     "real_m2"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "release": "ICE BofA Indices",
+   "ids": [
+    "hy_spread",
+    "ig_spread"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "release": "Interest Rate on Reserve Balances",
+   "ids": [
+    "funding_stress"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "release": "Interest Rate Spreads",
+   "ids": [
+    "infl_expect_breakeven"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "release": "Moody's Daily Corporate Bond Yield Averages",
+   "ids": [
+    "baa_spread"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "release": "Secured Overnight Financing Rate Data",
+   "ids": [
+    "funding_stress"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "release": "Temporary Open Market Operations",
+   "ids": [
+    "fed_net_liquidity"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "release": "CBOE Market Statistics",
+   "ids": [
+    "vix"
    ]
   },
   {
@@ -100,6 +163,46 @@
   },
   {
    "date": "2026-12-23",
+   "release": "H.15 Selected Interest Rates",
+   "ids": [
+    "yield_curve_10y3m",
+    "fed_funds",
+    "treasury_10y",
+    "real_yield_10y",
+    "baa_spread"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "release": "ICE BofA Indices",
+   "ids": [
+    "hy_spread",
+    "ig_spread"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "release": "Interest Rate on Reserve Balances",
+   "ids": [
+    "funding_stress"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "release": "Interest Rate Spreads",
+   "ids": [
+    "infl_expect_breakeven"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "release": "Moody's Daily Corporate Bond Yield Averages",
+   "ids": [
+    "baa_spread"
+   ]
+  },
+  {
+   "date": "2026-12-23",
    "release": "New Residential Construction",
    "ids": [
     "building_permits"
@@ -115,9 +218,51 @@
   },
   {
    "date": "2026-12-23",
+   "release": "Secured Overnight Financing Rate Data",
+   "ids": [
+    "funding_stress"
+   ]
+  },
+  {
+   "date": "2026-12-23",
    "release": "Supplemental Estimates, Underlying Detail Tables, Spliced Series",
    "ids": [
     "real_mfg_trade_sales"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "release": "Temporary Open Market Operations",
+   "ids": [
+    "fed_net_liquidity"
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "release": "Interest Rate Spreads",
+   "ids": [
+    "infl_expect_breakeven"
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "release": "Moody's Daily Corporate Bond Yield Averages",
+   "ids": [
+    "baa_spread"
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "release": "Secured Overnight Financing Rate Data",
+   "ids": [
+    "funding_stress"
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "release": "Temporary Open Market Operations",
+   "ids": [
+    "fed_net_liquidity"
    ]
   },
   {
@@ -128,6 +273,47 @@
    ]
   },
   {
+   "date": "2026-12-24",
+   "release": "CBOE Market Statistics",
+   "ids": [
+    "vix"
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "release": "ICE BofA Indices",
+   "ids": [
+    "hy_spread",
+    "ig_spread"
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "release": "ICE BofA Indices",
+   "ids": [
+    "hy_spread",
+    "ig_spread"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "release": "CBOE Market Statistics",
+   "ids": [
+    "vix"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "release": "H.15 Selected Interest Rates",
+   "ids": [
+    "yield_curve_10y3m",
+    "fed_funds",
+    "treasury_10y",
+    "real_yield_10y",
+    "baa_spread"
+   ]
+  },
+  {
    "date": "2026-12-28",
    "release": "H.4.1 Factors Affecting Reserve Balances",
    "ids": [
@@ -141,6 +327,117 @@
    "ids": [
     "ci_loans",
     "bank_credit"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "release": "ICE BofA Indices",
+   "ids": [
+    "hy_spread",
+    "ig_spread"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "release": "Interest Rate on Reserve Balances",
+   "ids": [
+    "funding_stress"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "release": "Interest Rate Spreads",
+   "ids": [
+    "infl_expect_breakeven"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "release": "Moody's Daily Corporate Bond Yield Averages",
+   "ids": [
+    "baa_spread"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "release": "Secured Overnight Financing Rate Data",
+   "ids": [
+    "funding_stress"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "release": "Temporary Open Market Operations",
+   "ids": [
+    "fed_net_liquidity"
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "release": "CBOE Market Statistics",
+   "ids": [
+    "vix"
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "release": "H.15 Selected Interest Rates",
+   "ids": [
+    "yield_curve_10y3m",
+    "fed_funds",
+    "treasury_10y",
+    "real_yield_10y",
+    "baa_spread"
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "release": "ICE BofA Indices",
+   "ids": [
+    "hy_spread",
+    "ig_spread"
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "release": "Interest Rate on Reserve Balances",
+   "ids": [
+    "funding_stress"
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "release": "Interest Rate Spreads",
+   "ids": [
+    "infl_expect_breakeven"
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "release": "Moody's Daily Corporate Bond Yield Averages",
+   "ids": [
+    "baa_spread"
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "release": "Secured Overnight Financing Rate Data",
+   "ids": [
+    "funding_stress"
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "release": "Temporary Open Market Operations",
+   "ids": [
+    "fed_net_liquidity"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "release": "CBOE Market Statistics",
+   "ids": [
+    "vix"
    ]
   },
   {
@@ -151,6 +448,78 @@
    ]
   },
   {
+   "date": "2026-12-30",
+   "release": "H.15 Selected Interest Rates",
+   "ids": [
+    "yield_curve_10y3m",
+    "fed_funds",
+    "treasury_10y",
+    "real_yield_10y",
+    "baa_spread"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "release": "ICE BofA Indices",
+   "ids": [
+    "hy_spread",
+    "ig_spread"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "release": "Interest Rate on Reserve Balances",
+   "ids": [
+    "funding_stress"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "release": "Interest Rate Spreads",
+   "ids": [
+    "infl_expect_breakeven"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "release": "Moody's Daily Corporate Bond Yield Averages",
+   "ids": [
+    "baa_spread"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "release": "Secured Overnight Financing Rate Data",
+   "ids": [
+    "funding_stress"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "release": "Temporary Open Market Operations",
+   "ids": [
+    "fed_net_liquidity"
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "release": "CBOE Market Statistics",
+   "ids": [
+    "vix"
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "release": "H.15 Selected Interest Rates",
+   "ids": [
+    "yield_curve_10y3m",
+    "fed_funds",
+    "treasury_10y",
+    "real_yield_10y",
+    "baa_spread"
+   ]
+  },
+  {
    "date": "2026-12-31",
    "release": "H.4.1 Factors Affecting Reserve Balances",
    "ids": [
@@ -164,6 +533,49 @@
    "ids": [
     "ci_loans",
     "bank_credit"
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "release": "ICE BofA Indices",
+   "ids": [
+    "hy_spread",
+    "ig_spread"
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "release": "Interest Rate on Reserve Balances",
+   "ids": [
+    "funding_stress"
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "release": "Interest Rate Spreads",
+   "ids": [
+    "infl_expect_breakeven"
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "release": "Moody's Daily Corporate Bond Yield Averages",
+   "ids": [
+    "baa_spread"
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "release": "Secured Overnight Financing Rate Data",
+   "ids": [
+    "funding_stress"
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "release": "Temporary Open Market Operations",
+   "ids": [
+    "fed_net_liquidity"
    ]
   },
   {
