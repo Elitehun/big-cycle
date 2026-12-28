@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-28T02:11:32.099Z",
+ "fetched": "2026-12-28T23:50:37.598Z",
  "from": "2026-12-20",
  "to": "2027-01-12",
  "items": [
@@ -239,6 +239,13 @@
   },
   {
    "date": "2026-12-24",
+   "release": "CBOE Market Statistics",
+   "ids": [
+    "vix"
+   ]
+  },
+  {
+   "date": "2026-12-24",
    "release": "Interest Rate Spreads",
    "ids": [
     "infl_expect_breakeven"
@@ -274,13 +281,6 @@
   },
   {
    "date": "2026-12-24",
-   "release": "CBOE Market Statistics",
-   "ids": [
-    "vix"
-   ]
-  },
-  {
-   "date": "2026-12-24",
    "release": "ICE BofA Indices",
    "ids": [
     "hy_spread",
@@ -293,13 +293,6 @@
    "ids": [
     "hy_spread",
     "ig_spread"
-   ]
-  },
-  {
-   "date": "2026-12-28",
-   "release": "CBOE Market Statistics",
-   "ids": [
-    "vix"
    ]
   },
   {
@@ -331,14 +324,6 @@
   },
   {
    "date": "2026-12-28",
-   "release": "ICE BofA Indices",
-   "ids": [
-    "hy_spread",
-    "ig_spread"
-   ]
-  },
-  {
-   "date": "2026-12-28",
    "release": "Interest Rate on Reserve Balances",
    "ids": [
     "funding_stress"
@@ -353,13 +338,6 @@
   },
   {
    "date": "2026-12-28",
-   "release": "Moody's Daily Corporate Bond Yield Averages",
-   "ids": [
-    "baa_spread"
-   ]
-  },
-  {
-   "date": "2026-12-28",
    "release": "Secured Overnight Financing Rate Data",
    "ids": [
     "funding_stress"
@@ -370,6 +348,28 @@
    "release": "Temporary Open Market Operations",
    "ids": [
     "fed_net_liquidity"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "release": "CBOE Market Statistics",
+   "ids": [
+    "vix"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "release": "ICE BofA Indices",
+   "ids": [
+    "hy_spread",
+    "ig_spread"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "release": "Moody's Daily Corporate Bond Yield Averages",
+   "ids": [
+    "baa_spread"
    ]
   },
   {
