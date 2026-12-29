@@ -10,6 +10,7 @@ import "../web/board-core.js";
 import "../web/tickers.js";
 
 const C = globalThis.BCBoard, TK = globalThis.BCTickers;
+try { await import("../web/us-tickers.js"); TK.load(globalThis.BC_US_TICKERS); } catch { /* 전체 목록이 없으면 이름만 티커로 보인다 */ }
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const argVal = (name, dflt) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : dflt; };
@@ -57,14 +58,14 @@ export async function build({ now = new Date() } = {}) {
   const active = board.holdings.filter((h) => !h.end), tickers = [...new Set(board.holdings.map((h) => h.ticker))];
   // 빼고 나서 끝낸 날 종가까지 정해진 종목은 더 받지 않는다
   const live = [...new Set(board.holdings.filter((h) => !h.end || !state.end[h.id] || state.end[h.id].on !== h.end).map((h) => h.ticker))];
-  const got = await updatePrices({ tickers: live, bench: C.BENCH, dir: RAW, key: process.env.ALPHAVANTAGE_API_KEY, known: (t) => TK.get(t), now, offline: args.includes("--offline") || !live.length });
+  const got = await updatePrices({ tickers: live, bench: C.BENCH, dir: RAW, key: (process.env.ALPHAVANTAGE_API_KEY || "").trim(), known: (t) => TK.get(t), now, offline: args.includes("--offline") || !live.length });
   const rest = await updatePrices({ tickers, bench: C.BENCH, dir: RAW, offline: true });   // 이미 뺀 종목의 차트는 받아 둔 자료로
   const recs = { ...rest.recs, ...got.recs }, spy = chartRows(recs[C.BENCH]).daily, metrics = {}, names = {};
   await rm(join(WEB, "prices"), { recursive: true, force: true }); await mkdir(join(WEB, "prices"), { recursive: true });
   const pack = (rows) => rows.map((r) => [Number(r.d.replace(/-/g, "")), r4(r.o), r4(r.h), r4(r.l), r4(r.c)]);
   for (const t of tickers) {
     const rec = recs[t], rows = chartRows(rec);
-    if (rec.name && !TK.get(t)) names[t] = rec.name;
+    const known = TK.get(t); if (!known || known.full) { const n = known ? known.n : rec.name; if (n) names[t] = n; }   // 한글 이름이 없는 종목만 영문 이름을 함께 보낸다
     for (const h of board.holdings.filter((x) => x.ticker === t)) metrics[h.id] = measure(h, rec, rows.daily, spy, state);
     if (rows.daily.length) await writeFile(join(WEB, "prices", t + ".js"), "window.BC_PRICES=window.BC_PRICES||{};window.BC_PRICES[" + JSON.stringify(t) + "]=" + JSON.stringify({ d: pack(rows.daily), w: pack(rows.weekly.slice(-270)) }) + ";\n", "utf8");
   }

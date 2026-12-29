@@ -49,6 +49,9 @@ jobs:
           path: data/raw/prices
           key: prices-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: prices-
+      - name: 종목 찾기 목록 새로 받기
+        continue-on-error: true
+        run: node scripts/build-tickers.mjs
       - name: 대시보드 만들기
         continue-on-error: true
         env:

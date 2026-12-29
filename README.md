@@ -20,6 +20,7 @@
 
 - 저장소 주인과 협업자가 보낸 것만 반영됩니다. 다른 사람이 보낸 이슈는 무시합니다.
 - 입력은 장부 `data/manual/board.json` 에 쌓입니다. 바뀐 기록은 깃허브 커밋에 모두 남습니다.
+- 종목 찾기에는 미국 상장 주식과 ETF 전체가 들어 있습니다. 한글 이름은 `web/tickers.js` 에 적고, 나머지는 `scripts/build-tickers.mjs` 가 매번 새로 받은 상장 목록(`web/us-tickers.js`)에서 찾습니다.
 - 위치를 고를 때 나오는 단계와 기준은 `web/board-core.js` 의 판독지에서 옵니다.
 
 ## 종가와 수익률
@@ -40,6 +41,6 @@
 - 대시보드 자료: `node scripts/build-board.mjs` (환경변수 `ALPHAVANTAGE_API_KEY`, 없으면 위치만 만듭니다)
 - 지표 목록과 규칙: `config/indicators.json`
 
-출처: 미국 연준 계열 통계(FRED), 로버트 실러 교수 공개 자료, Alpha Vantage(주가).
+출처: 미국 연준 계열 통계(FRED), 로버트 실러 교수 공개 자료, Alpha Vantage(주가), 나스닥 상장 종목 목록(datasets/nasdaq-listings, datasets/nyse-other-listings, PDDL).
 
 This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.

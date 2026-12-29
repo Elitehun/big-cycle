@@ -342,11 +342,32 @@
     Array.prototype.forEach.call($("f-rows").children, function (el) { hintRow(el); });
     $("f-more").hidden = F.rows.length >= 12;
   }
+  // 미국 상장 종목 전체 목록은 추가 창을 처음 열 때 불러온다
+  var dir = "";   // "" 아직, wait 불러오는 중, ok, fail
+  function loadTickers() {
+    if (dir === "wait" || dir === "ok") return;
+    dir = "wait";
+    var el = document.createElement("script"), end = function (r) {
+      el.remove(); dir = r; if (r === "ok") TK.load(window.BC_US_TICKERS);
+      Array.prototype.forEach.call($("f-rows").children, function (row) { hintRow(row); var i = row.querySelector("input"); if (i === document.activeElement && i.value) suggest(row, true); });
+    };
+    el.src = "us-tickers.js"; el.onload = function () { end(window.BC_US_TICKERS ? "ok" : "fail"); }; el.onerror = function () { end("fail"); };
+    document.head.appendChild(el);
+  }
   function hintRow(el) {
-    var t = C.ticker(F.rows[Number(el.dataset.i)].t), k = TK.get(t), out = "";
-    if (t) out = k ? k.n + " (" + k.k + ")" : C.isKorean(t) ? "한국 종목은 아직 종가를 자동으로 받지 못합니다." : C.isTicker(t) ? "찾기 목록에 없는 티커입니다. 철자가 맞으면 그대로 넣어도 됩니다." : "";
+    var raw = F.rows[Number(el.dataset.i)].t.trim(), t = C.ticker(raw), k = TK.get(t), out = "";
+    if (!t) out = "";
+    else if (k) out = k.n + " (" + k.k + ")";
+    else if (C.isKorean(t)) out = "한국 종목은 아직 종가를 자동으로 받지 못합니다.";
+    else if (dir === "wait") out = "";
+    else if (byName(raw)) out = byName(raw).t + " (" + byName(raw).k + ")";
+    else if (TK.find(raw, 1).length) out = "아래에서 골라 주세요.";
+    else if (C.isTicker(t)) out = dir === "ok" ? "미국 상장 목록에 없는 티커입니다. 철자를 확인해 주세요. 막 상장한 종목이면 그대로 넣어도 됩니다." : "철자가 맞으면 그대로 넣어도 됩니다.";
+    else out = "맞는 종목을 찾지 못했습니다. 영문 이름이나 티커로 쳐 보세요.";
     el.querySelector(".nmk").textContent = out;
   }
+  // 목록에서 고르지 않고 이름만 정확히 친 경우
+  function byName(text) { var s = String(text).trim().toLowerCase(), a = s ? TK.find(s, 1)[0] : null; return a && (a.n.toLowerCase() === s || String(a.e || "").toLowerCase() === s) ? a : null; }
   function suggest(el, open) {
     var ul = el.querySelector(".sug"), inp = el.querySelector("input"), list = open ? TK.find(inp.value, 7) : [];
     if (list.length === 1 && list[0].t === C.ticker(inp.value)) list = [];
@@ -381,6 +402,7 @@
   });
   $("form").addEventListener("submit", function (ev) {
     ev.preventDefault(); clearErr();
+    F.rows.forEach(function (r) { var k = TK.get(C.ticker(r.t)) ? null : byName(r.t); if (k) r.t = k.t; });
     var rows = F.rows.filter(function (r) { return r.t.trim(); }), req = { op: "add", date: F.date, subject: F.subject ? { id: F.subject } : { kind: F.kind, type: C.CYCLES[F.kind].types ? F.type : null, name: C.clean(F.name, 24) } };
     if (F.stage && F.stage !== "keep") req.position = { stage: F.stage, dir: F.dir };
     if (rows.length) req.holdings = rows.map(function (r) { return { ticker: C.ticker(r.t), weight: r.w }; });
@@ -395,7 +417,7 @@
   // 넓은 화면에서는 옆에 펼쳐지고, 좁은 화면에서는 오른쪽에서 밀려 나온다
   var narrow = window.matchMedia("(max-width: 1080px)"), panelOpen = false;
   function setPanel(open, focus) {
-    panelOpen = open; document.body.classList.toggle("panel-closed", !open);
+    panelOpen = open; document.body.classList.toggle("panel-closed", !open); if (open) loadTickers();
     Array.prototype.forEach.call(document.querySelectorAll('[data-panel="open"][aria-expanded]'), function (b) { b.setAttribute("aria-expanded", String(open)); });
     if (open && !narrow.matches) { var top = $("panel").getBoundingClientRect().top; if (top < 0 || top > window.innerHeight * 0.6) $("panel").scrollIntoView({ block: "start", behavior: "smooth" }); }
     if (open) $("panel").scrollTop = 0;
