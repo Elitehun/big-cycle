@@ -1,7 +1,7 @@
 // BIG CYCLE 4단계: 화면용 데이터 묶음 만들기
 // 실행: node scripts/build-web-data.mjs            (받아둔 자료를 쓰고, 없는 시리즈만 새로 받음)
 //       node scripts/build-web-data.mjs --refresh  (FRED 자료를 전부 새로 받음. FRED_API_KEY 필요)
-// 결과: web/data.js  (화면이 읽는 파일. web/index.html 을 브라우저로 열면 된다)
+// 결과: web/data.js  (화면이 읽는 파일. web/economic.html 을 브라우저로 열면 된다)
 
 import { readFile, writeFile, mkdir, access, copyFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -449,7 +449,7 @@ async function main() {
   await writeFile(OUT_FILE, "// 자동 생성 파일. 직접 고치지 않는다. 만든 시각: " + data.generated + "\nwindow.BC_DATA = " + JSON.stringify(data) + ";\n", "utf8");
 
   const kb = Math.round(JSON.stringify(data).length / 1024);
-  console.log(`\n완료. web/data.js (${kb}KB) 를 만들었습니다. web/index.html 을 브라우저로 여세요.`);
+  console.log(`\n완료. web/data.js (${kb}KB) 를 만들었습니다. web/economic.html 을 브라우저로 여세요.`);
   console.log(`기간 ${data.start} ~ ${ymStr(M0 + S0 + lastIdx)}, 지표 ${data.indicators.length}개, 침체 ${recs.filter(([s]) => s >= bt0).length}회(${rules.backtest_start} 이후)`);
   console.log(`침체 경보: ${alert.on ? "켜짐" : "꺼짐"} (선행 종합 ${alert.score}) / 성적 ${alert.record.hits}/${alert.record.eligible}, 헛경보 ${alert.record.falseSignals}/${alert.record.counted}`);
   if (fiscal && fiscal.now) console.log(`재정적자/GDP: ${fiscal.now.value}% (1년 전 ${fiscal.now.yearAgo}%) · 경보 ${fiscal.record.n}번 중 ${fiscal.record.ok}번 방향 일치(기준 ${fiscal.cut}%, 아무것도 안 봤을 때 ${fiscal.record.base}번) · 어긋난 경보: ${fiscal.record.miss.join(", ") || "없음"}`);

@@ -3,8 +3,10 @@ name: 자료 갱신과 화면 게시
 on:
   schedule:
     # 미국 오전 발표 직후(한국 시각 밤 11시 17분)와 한국 아침(오전 7시 17분)에 한 번씩
+    # 낮 12시 47분은 대시보드 종가용. 아침 실행 때 전날 미국 종가가 아직 안 올라와 있으면 여기서 받는다.
     - cron: "17 14 * * *"
     - cron: "17 22 * * *"
+    - cron: "47 3 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -41,6 +43,23 @@ jobs:
             exit 1
           fi
           node scripts/build-web-data.mjs --refresh
+      # 대시보드: 받아 둔 주가를 꺼내고, 새 종가를 받아 화면 자료를 만든다. 여기서 문제가 생겨도 Economic 화면은 그대로 올린다.
+      - uses: actions/cache/restore@v5
+        with:
+          path: data/raw/prices
+          key: prices-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: prices-
+      - name: 대시보드 만들기
+        continue-on-error: true
+        env:
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
+        run: node scripts/build-board.mjs
+      - uses: actions/cache/save@v5
+        if: always() && hashFiles('data/raw/prices/*.json') != ''
+        continue-on-error: true
+        with:
+          path: data/raw/prices
+          key: prices-${{ github.run_id }}-${{ github.run_attempt }}
       - name: 발표 기록 저장
         run: |
           git config user.name "github-actions[bot]"
