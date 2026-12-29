@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-29T04:14:16.537Z",
+ "fetched": "2026-12-29T13:42:47.798Z",
  "from": "2026-12-20",
  "to": "2027-01-12",
  "items": [
@@ -374,6 +374,13 @@
   },
   {
    "date": "2026-12-29",
+   "release": "Secured Overnight Financing Rate Data",
+   "ids": [
+    "funding_stress"
+   ]
+  },
+  {
+   "date": "2026-12-29",
    "release": "CBOE Market Statistics",
    "ids": [
     "vix"
@@ -417,13 +424,6 @@
    "release": "Moody's Daily Corporate Bond Yield Averages",
    "ids": [
     "baa_spread"
-   ]
-  },
-  {
-   "date": "2026-12-29",
-   "release": "Secured Overnight Financing Rate Data",
-   "ids": [
-    "funding_stress"
    ]
   },
   {
