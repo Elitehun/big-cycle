@@ -2,7 +2,7 @@
 (function (root) {
   "use strict";
   var UP = "#D65A5A", DOWN = "#5A8DE8", ARROW = "#FF3B30", INK = "#F2F3F5", INK2 = "#D5D8DE", MUTED = "#A9AFBA", GRID = "#1B1E24", LINE = "#23262D", GROUND = "#0A0B0D", PANEL = "#111317";
-  var MONO = '"IBM Plex Mono", ui-monospace, Consolas, monospace', SANS = '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  var MONO = '"IBM Plex Mono", "Noto Sans KR", "Malgun Gothic", ui-monospace, Consolas, monospace', SANS = '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   var iso = function (n) { n = String(n); return n.slice(0, 4) + "-" + n.slice(4, 6) + "-" + n.slice(6, 8); };
   var num = function (s) { return Number(String(s).replace(/-/g, "")); };
   var ms = function (n) { return Date.parse(iso(n) + "T00:00:00Z"); };

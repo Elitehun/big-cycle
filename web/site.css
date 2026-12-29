@@ -26,7 +26,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .menu a { display: flex; align-items: center; min-height: 72px; padding: 0 16px; color: var(--muted); font-size: 15px; font-weight: 500; text-decoration: none; }
 .menu a:hover { color: var(--text); }
 .menu a[aria-current="page"] { color: var(--text); font-weight: 700; background: linear-gradient(var(--accent), var(--accent)) left bottom / 100% 2px no-repeat; }
-.top .asof { margin-left: auto; padding: 8px 0; font-size: 13px; color: var(--muted); }
+.top .asof { font-family: 'IBM Plex Mono', 'Noto Sans KR', 'Malgun Gothic', monospace; margin-left: auto; padding: 8px 0; font-size: 13px; color: var(--muted); }
 @media (max-width: 760px) {
   .logo { min-height: 60px; font-size: 18px; gap: 9px; } .logo svg { width: 26px; height: 26px; }
   .menu a { min-height: 60px; padding: 0 9px; font-size: 14px; }
