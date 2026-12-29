@@ -1,6 +1,69 @@
 {
  "version": 1,
- "subjects": [],
- "holdings": [],
- "log": []
+ "subjects": [
+  {
+   "id": "smy8s4iht-check",
+   "kind": "기술",
+   "type": null,
+   "name": "저장 확인용",
+   "history": [
+    {
+     "date": "2026-12-22",
+     "stage": "태동",
+     "dir": "stay",
+     "memo": "저장과 종가를 확인하는 시험 항목입니다. 곧 지웁니다."
+    }
+   ],
+   "end": null
+  },
+  {
+   "id": "smy8s4i4e-gmawv",
+   "kind": "기술",
+   "type": null,
+   "name": "AI",
+   "history": [
+    {
+     "date": "2026-12-29",
+     "stage": "태동",
+     "dir": "stay",
+     "memo": ""
+    }
+   ],
+   "end": null
+  }
+ ],
+ "holdings": [
+  {
+   "id": "hmy8s4iht-check-SOXX",
+   "subject": "smy8s4iht-check",
+   "ticker": "SOXX",
+   "weight": 3,
+   "date": "2026-12-22",
+   "end": null
+  },
+  {
+   "id": "hmy8s4i4e-gmawv-RBLX",
+   "subject": "smy8s4i4e-gmawv",
+   "ticker": "RBLX",
+   "weight": 3,
+   "date": "2026-12-29",
+   "end": null
+  }
+ ],
+ "log": [
+  {
+   "id": "rmy8s4iht-check",
+   "op": "add",
+   "at": "2026-12-29T14:06:19Z",
+   "ok": true,
+   "notes": []
+  },
+  {
+   "id": "rmy8s4i4e-gmawv",
+   "op": "add",
+   "at": "2026-12-29T14:06:26Z",
+   "ok": true,
+   "notes": []
+  }
+ ]
 }
