@@ -1,26 +1,8 @@
 {
- "fetched": "2026-12-31T11:39:13.027Z",
+ "fetched": "2026-12-31T20:56:37.949Z",
  "from": "2026-12-20",
  "to": "2027-01-12",
  "items": [
-  {
-   "date": "2026-12-21",
-   "release": "CBOE Market Statistics",
-   "ids": [
-    "vix"
-   ]
-  },
-  {
-   "date": "2026-12-21",
-   "release": "H.15 Selected Interest Rates",
-   "ids": [
-    "yield_curve_10y3m",
-    "fed_funds",
-    "treasury_10y",
-    "real_yield_10y",
-    "baa_spread"
-   ]
-  },
   {
    "date": "2026-12-22",
    "release": "An Arbitrage-Free Three-Factor Term Structure Model and the Recent Behavior of Long-Term Yields and Distant-Horizon Forward Rates",
@@ -30,34 +12,9 @@
   },
   {
    "date": "2026-12-22",
-   "release": "CBOE Market Statistics",
-   "ids": [
-    "vix"
-   ]
-  },
-  {
-   "date": "2026-12-22",
-   "release": "H.15 Selected Interest Rates",
-   "ids": [
-    "yield_curve_10y3m",
-    "fed_funds",
-    "treasury_10y",
-    "real_yield_10y",
-    "baa_spread"
-   ]
-  },
-  {
-   "date": "2026-12-22",
    "release": "H.6 Money Stock Measures",
    "ids": [
     "real_m2"
-   ]
-  },
-  {
-   "date": "2026-12-23",
-   "release": "CBOE Market Statistics",
-   "ids": [
-    "vix"
    ]
   },
   {
@@ -73,17 +30,6 @@
    "ids": [
     "fiscal_deficit",
     "mcap_gdp"
-   ]
-  },
-  {
-   "date": "2026-12-23",
-   "release": "H.15 Selected Interest Rates",
-   "ids": [
-    "yield_curve_10y3m",
-    "fed_funds",
-    "treasury_10y",
-    "real_yield_10y",
-    "baa_spread"
    ]
   },
   {
@@ -110,34 +56,9 @@
   },
   {
    "date": "2026-12-24",
-   "release": "CBOE Market Statistics",
-   "ids": [
-    "vix"
-   ]
-  },
-  {
-   "date": "2026-12-24",
    "release": "Unemployment Insurance Weekly Claims Report",
    "ids": [
     "initial_claims"
-   ]
-  },
-  {
-   "date": "2026-12-28",
-   "release": "CBOE Market Statistics",
-   "ids": [
-    "vix"
-   ]
-  },
-  {
-   "date": "2026-12-28",
-   "release": "H.15 Selected Interest Rates",
-   "ids": [
-    "yield_curve_10y3m",
-    "fed_funds",
-    "treasury_10y",
-    "real_yield_10y",
-    "baa_spread"
    ]
   },
   {
@@ -164,24 +85,6 @@
    ]
   },
   {
-   "date": "2026-12-29",
-   "release": "CBOE Market Statistics",
-   "ids": [
-    "vix"
-   ]
-  },
-  {
-   "date": "2026-12-29",
-   "release": "H.15 Selected Interest Rates",
-   "ids": [
-    "yield_curve_10y3m",
-    "fed_funds",
-    "treasury_10y",
-    "real_yield_10y",
-    "baa_spread"
-   ]
-  },
-  {
    "date": "2026-12-30",
    "release": "Chicago Fed National Financial Conditions Index",
    "ids": [
@@ -189,39 +92,10 @@
    ]
   },
   {
-   "date": "2026-12-30",
-   "release": "H.15 Selected Interest Rates",
-   "ids": [
-    "yield_curve_10y3m",
-    "fed_funds",
-    "treasury_10y",
-    "real_yield_10y",
-    "baa_spread"
-   ]
-  },
-  {
-   "date": "2026-12-30",
-   "release": "CBOE Market Statistics",
-   "ids": [
-    "vix"
-   ]
-  },
-  {
    "date": "2026-12-31",
-   "release": "CBOE Market Statistics",
+   "release": "Unemployment Insurance Weekly Claims Report",
    "ids": [
-    "vix"
-   ]
-  },
-  {
-   "date": "2026-12-31",
-   "release": "H.15 Selected Interest Rates",
-   "ids": [
-    "yield_curve_10y3m",
-    "fed_funds",
-    "treasury_10y",
-    "real_yield_10y",
-    "baa_spread"
+    "initial_claims"
    ]
   },
   {
@@ -238,13 +112,6 @@
    "ids": [
     "ci_loans",
     "bank_credit"
-   ]
-  },
-  {
-   "date": "2026-12-31",
-   "release": "Unemployment Insurance Weekly Claims Report",
-   "ids": [
-    "initial_claims"
    ]
   },
   {
