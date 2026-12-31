@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-30T11:20:11.621Z",
+ "fetched": "2026-12-31T00:01:58.731Z",
  "from": "2026-12-20",
  "to": "2027-01-12",
  "items": [
@@ -165,6 +165,13 @@
   },
   {
    "date": "2026-12-29",
+   "release": "CBOE Market Statistics",
+   "ids": [
+    "vix"
+   ]
+  },
+  {
+   "date": "2026-12-29",
    "release": "H.15 Selected Interest Rates",
    "ids": [
     "yield_curve_10y3m",
@@ -172,20 +179,6 @@
     "treasury_10y",
     "real_yield_10y",
     "baa_spread"
-   ]
-  },
-  {
-   "date": "2026-12-29",
-   "release": "CBOE Market Statistics",
-   "ids": [
-    "vix"
-   ]
-  },
-  {
-   "date": "2026-12-30",
-   "release": "CBOE Market Statistics",
-   "ids": [
-    "vix"
    ]
   },
   {
@@ -204,6 +197,13 @@
     "treasury_10y",
     "real_yield_10y",
     "baa_spread"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "release": "CBOE Market Statistics",
+   "ids": [
+    "vix"
    ]
   },
   {
