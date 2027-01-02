@@ -88,6 +88,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; } a.bt
 #btn-panel-fab { display: none; } #backdrop { display: none; }
 .foot { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line-strong); display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--foot); text-shadow: 0 1px 10px rgba(0, 0, 0, .5); }
 
+.scroll-x, dialog { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .3) transparent; }   /* 윈도우에서 가로 막대가 두껍게 나오지 않게 */
+
 /* ---------- 움직임: 그 화면을 처음 열 때 한 번 ---------- */
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 @keyframes pop { from { opacity: 0; transform: scale(.94); } }
