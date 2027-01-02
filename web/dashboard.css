@@ -57,15 +57,16 @@ body.panel-closed aside { opacity: 0; visibility: hidden; border-color: transpar
 .kind { padding: 16px 20px 20px; } .kind + .kind { border-top: 1px solid var(--line); }
 .kind h3 { margin-bottom: 12px; font-size: 14px; font-weight: 700; color: var(--text-2); }
 .boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-.box { display: flex; flex-direction: column; min-height: 232px; padding: 14px 16px 12px; text-align: left; color: var(--text); background: var(--ground); border: 1px solid var(--line-strong); cursor: pointer; }
+.box { display: flex; flex-direction: column; min-height: 240px; padding: 14px 16px 12px; text-align: left; color: var(--text); background: var(--ground); border: 1px solid var(--line-strong); cursor: pointer; }
 .box:hover { border-color: var(--text); }
 .box .nm { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 15px; font-weight: 700; } .box .nm span + span { flex: none; font-size: 12px; font-weight: 400; color: var(--muted); }
 .box .nm span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .box .st { margin-top: 8px; font-size: 28px; font-weight: 700; line-height: 1.2; } .box .dr { margin-top: 2px; font-size: 13px; color: var(--text-2); }
 .box svg { display: block; width: 100%; height: auto; margin-top: auto; padding-top: 10px; }
 .box .ft { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
-/* 자리가 넉넉하면 기술과 산업을 나란히 놓아 한눈에 보이게 한다 */
-@container (min-width: 1080px) { .kinds.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .kinds.two .kind + .kind { border-top: 0; border-left: 1px solid var(--line); } .kinds.two .boxes { grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); } }
+/* 자리가 넉넉하면 기술, 산업, 코인을 나란히 놓아 한눈에 보이게 한다 */
+@container (min-width: 1080px) { .kinds.n2, .kinds.n3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .kinds.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kinds:not(.n1) .kind + .kind { border-top: 0; border-left: 1px solid var(--line); } .kinds:not(.n1) .boxes { grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); } }
+.box .td { margin-top: 6px; font-size: 12px; color: var(--muted); } .box .td b { color: inherit; font-weight: 700; } .box .td.accent { color: var(--accent); }
 .wait { border-style: dashed !important; border-color: var(--accent) !important; } .tagw { color: var(--accent) !important; }
 @media (max-width: 520px) { .kind { padding: 14px 14px 16px; } .boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .box { min-height: 206px; padding: 12px; } .box .st { font-size: 23px; } .box .nm { flex-direction: column; gap: 0; } .box .ft { flex-direction: column; gap: 0; } }
 
@@ -110,6 +111,13 @@ tr.done td { color: var(--muted); }
 .row .nmk { grid-column: 1 / -1; font-size: 12px; color: var(--muted); } .row .nmk:empty { display: none; }
 .sug { position: absolute; left: 12px; right: 12px; top: 58px; z-index: 5; margin: 0; padding: 0; list-style: none; background: #1B1E24; border: 1px solid var(--line-strong); max-height: 300px; overflow: auto; } .sug li { display: flex; align-items: baseline; gap: 10px; padding: 10px 12px; font-size: 14px; cursor: pointer; } .sug li[aria-selected="true"], .sug li:hover { background: var(--line-strong); } .sug b { flex: 0 0 58px; } .sug span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sug em { flex: none; margin-left: auto; font-style: normal; font-size: 12px; color: var(--muted); }
 
+/* 코인: 오늘 자료로 본 단계 */
+.today { border: 1px solid var(--line-strong); background: var(--ground); padding: 12px 14px 12px; } .today h3 { font-size: 14px; font-weight: 700; } .today h3 small { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.today ul { list-style: none; margin: 8px 0 0; padding: 0; } .today li { display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.today li > span { color: var(--muted); } .today li b { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; } .today li small { display: block; font-size: 12px; color: var(--muted); } .today li em { font-style: normal; font-size: 14px; font-weight: 700; }
+.today p { font-size: 13px; color: var(--text-2); } .today ul + p { margin-top: 0; padding-top: 10px; border-top: 1px solid var(--line-strong); } .today p b { color: var(--text); } .today .src { margin-top: 6px; font-size: 12px; color: var(--muted); } .today .h { margin-top: 6px; color: var(--muted); }
+dialog .today { margin: 16px 22px 4px; } .sheet .h { padding-top: 8px; font-size: 12px; color: var(--muted); }
+
 /* 눌렀을 때 뜨는 창 */
 dialog { width: min(1080px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 32px); padding: 0; color: var(--text); background: var(--panel); border: 1px solid var(--line-strong); overflow: auto; }
 dialog::backdrop { background: rgba(0, 0, 0, .68); }
@@ -122,5 +130,5 @@ dialog::backdrop { background: rgba(0, 0, 0, .68); }
 .sheet { padding: 6px 22px 4px; } .sheet table { min-width: 620px; } .sheet h3, .hist h3 { margin: 14px 0 4px; font-size: 14px; font-weight: 700; } .sheet tr.now td { color: var(--accent); } .sheet td:first-child { font-weight: 700; white-space: nowrap; }
 .hist { padding: 0 22px 8px; } .hist ol { list-style: none; margin: 0; padding: 0; } .hist li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; } .hist li .mono { color: var(--muted); font-size: 13px; } .hist li p { font-size: 13px; color: var(--text-2); }
 @media (max-width: 620px) {
-  dialog { width: 100vw; height: 100dvh; max-height: none; margin: 0; border: 0; } .dh, .acts { padding-left: 14px; padding-right: 14px; } .facts > div { flex-basis: 40%; padding: 10px 14px; } .bar { padding: 12px 14px 0; } #cread { padding: 10px 14px 6px; } #cchart { padding: 0 6px; } .hint { padding: 8px 14px 0; } .sheet, .hist { padding-left: 14px; padding-right: 14px; } .acts .end { margin-left: 0; } .hist li { grid-template-columns: minmax(0, 1fr); }
+  dialog { width: 100vw; height: 100dvh; max-height: none; margin: 0; border: 0; } .dh, .acts { padding-left: 14px; padding-right: 14px; } .facts > div { flex-basis: 40%; padding: 10px 14px; } .bar { padding: 12px 14px 0; } #cread { padding: 10px 14px 6px; } #cchart { padding: 0 6px; } .hint { padding: 8px 14px 0; } .sheet, .hist { padding-left: 14px; padding-right: 14px; } dialog .today { margin: 14px 14px 4px; } .acts .end { margin-left: 0; } .hist li { grid-template-columns: minmax(0, 1fr); }
 }

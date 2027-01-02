@@ -19,7 +19,7 @@
 <nav class="menu" aria-label="메뉴"><a href="economic.html">Economic</a><a href="dashboard.html" aria-current="page">Dashboard</a></nav>
 <p class="asof mono" id="asof"></p>
 </header>
-<h1 class="sr">Dashboard: 기술·산업 사이클 위치와 주식맵</h1>
+<h1 class="sr">Dashboard: 기술·산업·코인 사이클 위치와 주식맵</h1>
 
 <div class="notes" id="notes" aria-live="polite"></div>
 <section class="tiles" aria-label="요약" id="tiles"></section>
@@ -52,10 +52,11 @@
 <fieldset class="f"><legend>무엇을 발표했나요</legend><div class="seg" role="group" id="f-kind"></div></fieldset>
 <div class="f"><label for="f-subject" id="f-subject-lab">대상</label><select id="f-subject"></select><div id="f-new" class="f"><input type="text" id="f-name" maxlength="24" autocomplete="off" aria-label="새 이름" aria-describedby="e-name"><p class="err" id="e-name" aria-live="polite"></p></div></div>
 <fieldset class="f" id="f-type-wrap"><legend>산업의 성격</legend><div class="seg" role="group" id="f-type"></div><p class="h" id="f-type-h"></p><p class="err" id="e-type" aria-live="polite"></p></fieldset>
+<div class="today" id="f-today" hidden></div>
 <fieldset class="f"><legend>검증된 위치</legend><div class="stages" id="f-stage"></div><p class="err" id="e-stage" aria-live="polite"></p></fieldset>
 <fieldset class="f" id="f-dir-wrap"><legend>방향</legend><div class="seg" role="group" id="f-dir"></div><p class="err" id="e-dir" aria-live="polite"></p></fieldset>
-<div class="f"><span class="lab" id="f-rows-lab">ETF·종목</span><p class="h">미국 상장 ETF와 주식입니다. 이름이나 티커를 치면 찾아 줍니다. 종가는 자동으로 들어옵니다.</p><div class="rows" id="f-rows" role="group" aria-labelledby="f-rows-lab"></div><p class="err" id="e-holdings" aria-live="polite"></p><div><button type="button" class="btn sm" id="f-more">종목 더하기</button></div></div>
-<div class="f"><label for="f-date">설정일 (발표일)</label><input type="date" id="f-date" aria-describedby="f-date-h e-date"><p class="h" id="f-date-h">이날의 미국 종가가 수익률의 기준이 됩니다. 한국 시각으로 다음 날 오전부터 들어옵니다.</p><p class="err" id="e-date" aria-live="polite"></p></div>
+<div class="f"><span class="lab" id="f-rows-lab">ETF·종목</span><p class="h" id="f-rows-h"></p><div class="rows" id="f-rows" role="group" aria-labelledby="f-rows-lab"></div><p class="err" id="e-holdings" aria-live="polite"></p><div><button type="button" class="btn sm" id="f-more">종목 더하기</button></div></div>
+<div class="f"><label for="f-date">설정일 (발표일)</label><input type="date" id="f-date" aria-describedby="f-date-h e-date"><p class="h" id="f-date-h"></p><p class="err" id="e-date" aria-live="polite"></p></div>
 <div class="f"><label for="f-memo">메모 (선택)</label><textarea id="f-memo" maxlength="200" placeholder="예: 증설 발표가 줄면 다시 판정"></textarea></div>
 <div class="f"><button type="submit" class="btn main">등록하기</button><p class="err" id="e-op" aria-live="polite"></p><p class="h">누르면 깃허브 창이 열립니다. 거기서 초록색 버튼(Create)을 한 번 더 누르면 저장됩니다. 저장소에 초대된 계정으로 로그인했을 때만 저장됩니다.</p></div>
 </form>

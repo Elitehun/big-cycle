@@ -25,8 +25,8 @@
     var g = ss.map(function (s) { return { items: hs.filter(function (h) { return h.subject === s.id; }).map(function (h) { return { v: h.weight, h: h }; }) }; }).filter(function (x) { return x.items.length; });
     box.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '">' + TM.layout(g, W, H, 0, 2).map(function (r) {
       return r.tiles.map(function (t) {
-        var m = M[t.item.h.id] || {}, f = Math.min(22, t.h / 3, t.w / (t.item.h.ticker.length * 0.8 + 1));
-        return '<rect x="' + t.x.toFixed(1) + '" y="' + t.y.toFixed(1) + '" width="' + t.w.toFixed(1) + '" height="' + t.h.toFixed(1) + '" fill="' + TM.color(m.status === "ok" ? m.ret : null, 0.2) + '"></rect>' + (f >= 11 ? '<text x="' + (t.x + t.w / 2).toFixed(1) + '" y="' + (t.y + t.h / 2 + f * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + f.toFixed(1) + '" font-weight="700" fill="#F2F3F5">' + esc(t.item.h.ticker) + "</text>" : "");
+        var m = M[t.item.h.id] || {}, f = Math.min(22, t.h / 3, t.w / (C.short(t.item.h.ticker).length * 0.8 + 1));
+        return '<rect x="' + t.x.toFixed(1) + '" y="' + t.y.toFixed(1) + '" width="' + t.w.toFixed(1) + '" height="' + t.h.toFixed(1) + '" fill="' + TM.color(m.status === "ok" ? m.ret : null, 0.2) + '"></rect>' + (f >= 11 ? '<text x="' + (t.x + t.w / 2).toFixed(1) + '" y="' + (t.y + t.h / 2 + f * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + f.toFixed(1) + '" font-weight="700" fill="#F2F3F5">' + esc(C.short(t.item.h.ticker)) + "</text>" : "");
       }).join("");
     }).join("") + "</svg>";
   }
@@ -34,7 +34,7 @@
     var e = B && B.econ, b = B ? B.board : C.emptyBoard(), hs = b.holdings.filter(function (h) { return !h.end; }), ss = b.subjects.filter(function (s) { return !s.end; });
     $("now-econ").innerHTML = e ? "<b>" + esc(e.name) + "</b>, 경기침체 경보 " + (e.alarm === null ? "자료 없음" : e.alarm ? '<b class="accent">켜짐</b>' : "꺼짐") + (B.sample ? ' <span class="accent">(예시)</span>' : "") : "";
     var s = 0, w = 0; hs.forEach(function (h) { var m = B.metrics[h.id]; if (m && m.status === "ok") { s += m.ret * h.weight; w += h.weight; } });
-    $("now-dash").innerHTML = ss.length ? C.KINDS.map(function (k) { return k + " " + ss.filter(function (x) { return x.kind === k; }).length; }).join(", ") + ", ETF·종목 " + hs.length + "개" + (w ? ", 평균 <b>" + pct(s / w) + "</b>" : "") + (B.sample ? ' <span class="accent">(예시)</span>' : "") : "첫 발표를 등록하면 여기에 나타납니다";
+    $("now-dash").innerHTML = ss.length ? C.KINDS.map(function (k) { return [k, ss.filter(function (x) { return x.kind === k; }).length]; }).filter(function (x) { return x[1]; }).map(function (x) { return x.join(" "); }).join(", ") + ", ETF·종목 " + hs.length + "개" + (w ? ", 평균 <b>" + pct(s / w) + "</b>" : "") + (B.sample ? ' <span class="accent">(예시)</span>' : "") : "첫 발표를 등록하면 여기에 나타납니다";
     if (B && B.generated) { var d = new Date(B.generated), p2 = function (n) { return String(n).padStart(2, "0"); }; $("gen").textContent = "자료 생성 " + d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes()); }
   }
   var all = function () { econ(); dash(); };

@@ -124,7 +124,8 @@ export async function updatePrices({ tickers, bench, dir, key, known = () => nul
     if (r.kind === "ok") {
       const got = series(r.data);
       asked.add(t);
-      for (const d of Object.keys(got)) if (d <= to) rec.daily[d] = got[d];      // 끝나지 않은 날의 값은 버린다
+      for (const d of Object.keys(got)) if (d <= to) rec.daily[d] = got[d]; else delete got[d];      // 끝나지 않은 날의 값은 버린다
+      if (c) rec.weekly = Object.fromEntries(weeksOf(toRows(got)).slice(-320).map((w) => [w.d, [w.o, w.h, w.l, w.c]]));   // 코인은 일봉이 처음부터 다 오므로 오래된 주봉도 여기서 만든다
       for (const d of Object.keys(rec.daily).sort().slice(0, -800)) delete rec.daily[d];
       if (Object.keys(got).length) { rec.missing = null; dirty.add(t); }
     } else if (r.kind === "notfound" || (c && r.kind === "premium")) { rec.missing = ny.date; dirty.add(t); }
@@ -141,7 +142,7 @@ export async function updatePrices({ tickers, bench, dir, key, known = () => nul
     else if (r.kind === "notfound" || r.kind === "premium") { rec.splits = rec.splits || []; rec.splitsAt = ny.date; dirty.add(t); }
   }
   for (const t of tickers) {
-    const rec = recs[t]; if (isCoin(t) || av.left() <= 0 || rec.weekly || !lastOf(rec)) continue;   // 코인 주봉은 일봉을 묶어서 만든다
+    const rec = recs[t]; if (isCoin(t) || av.left() <= 0 || rec.weekly || !lastOf(rec)) continue;
     const r = await av.get({ function: "TIME_SERIES_WEEKLY", symbol: t });
     if (r.kind === "ok") { const w = series(r.data), keep = Object.keys(w).sort().slice(-320); rec.weekly = Object.fromEntries(keep.map((d) => [d, w[d]])); dirty.add(t); }
     else if (r.kind === "notfound" || r.kind === "premium") { rec.weekly = {}; dirty.add(t); }

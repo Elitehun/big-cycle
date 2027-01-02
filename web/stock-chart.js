@@ -7,6 +7,9 @@
   var num = function (s) { return Number(String(s).replace(/-/g, "")); };
   var ms = function (n) { return Date.parse(iso(n) + "T00:00:00Z"); };
   var pct = function (v) { return (v > 0 ? "+" : "") + (v * 100).toFixed(2) + "%"; };
+  // 가격 자릿수: 1달러가 안 되는 코인은 소수 자리를 늘린다
+  var digits = function (v) { return v >= 1 || v <= 0 ? 2 : v >= 0.01 ? 4 : 8; };
+  var price = function (v, big) { var d = big && v >= 1000 ? 0 : digits(v); return v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d }); };
 
   // opt: ticker, daily, weekly([[20261222, 시, 고, 저, 종], ...]), entry{d,c}, end{d,c}, money(값), sample, readout(글을 쓸 자리), onRange(기간, 봉 종류)
   root.BCStockChart = function (host, opt) {
@@ -42,8 +45,8 @@
     }
     function ticks(lo, hi, want) {
       var raw = (hi - lo) / want, e = Math.pow(10, Math.floor(Math.log10(raw))), s = [1, 2, 2.5, 5, 10].map(function (k) { return k * e; }).filter(function (k) { return k >= raw; })[0], out = [];
-      for (var v = Math.ceil(lo / s) * s; v <= hi; v += s) out.push(v);
-      return { list: out, digits: Math.max(0, Math.min(2, -Math.floor(Math.log10(s) + 1e-9) + (s / e === 2.5 ? 1 : 0))) };
+      for (var v = Math.ceil(lo / s) * s; v <= hi; v += s) out.push(v || 0);      // -0 이 눈금에 찍히지 않게
+      return { list: out, digits: Math.max(0, Math.min(digits(hi), -Math.floor(Math.log10(s) + 1e-9) + (s / e === 2.5 ? 1 : 0))) };
     }
     function size() {
       var W = Math.max(280, Math.floor(host.clientWidth)), H = Math.round(Math.max(270, Math.min(440, W * 0.46, root.innerHeight - 330))), k = root.devicePixelRatio || 1;   // 낮은 화면에서도 차트가 잘리지 않게
@@ -56,7 +59,7 @@
 
     function draw() {
       if (dead) return;
-      var S = size(), W = S.W, H = S.H, small = W < 560, L = 6, R = small ? 58 : 70, T = 12, B = 26, PW = W - L - R, PH = H - T - B;
+      var S = size(), W = S.W, H = S.H, small = W < 560, L = 6, R = rows.length && rows[rows.length - 1][4] < 0.01 ? 92 : small ? 58 : 70, T = 12, B = 26, PW = W - L - R, PH = H - T - B;
       if (!yv) yv = yFit();
       var X = function (i) { return L + (i - view.a) / (view.b - view.a) * PW; }, Y = function (v) { return T + (yv.hi - v) / (yv.hi - yv.lo) * PH; };
       var step = PW / (view.b - view.a), i0 = Math.max(0, Math.floor(view.a)), i1 = Math.min(rows.length - 1, Math.ceil(view.b));
@@ -125,7 +128,7 @@
       ctx.font = "12px " + MONO; ctx.textAlign = "left"; ctx.fillStyle = MUTED;
       marks.forEach(function (k) { if (!tags.some(function (t) { return Math.abs(t.y - k.y) < 18; })) ctx.fillText(k.t, L + PW + 8, k.y); });
       ctx.font = "500 12px " + MONO;
-      tags.forEach(function (t) { box(L + PW + 2, Math.round(t.y - 10), R - 4, 20, t.fill, t.stroke); ctx.fillStyle = t.ink; ctx.fillText(t.v.toLocaleString("ko-KR", { minimumFractionDigits: t.v >= 1000 ? 0 : 2, maximumFractionDigits: t.v >= 1000 ? 0 : 2 }), L + PW + 8, t.y + 0.5); });
+      tags.forEach(function (t) { box(L + PW + 2, Math.round(t.y - 10), R - 4, 20, t.fill, t.stroke); ctx.fillStyle = t.ink; ctx.fillText(price(t.v, true), L + PW + 8, t.y + 0.5); });
 
       if (ent >= 0 && X(ent) >= L - 2 && X(ent) <= L + PW + 2) arrow(X(ent), Y(opt.entry.c), L, T, PW, PH, small);
 
@@ -155,7 +158,7 @@
     }
     function readout() {
       if (!opt.readout || !rows.length) return;
-      var i = hover === null ? rows.length - 1 : hover, r = rows[i], p = rows[i - 1], f = function (v) { return v.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+      var i = hover === null ? rows.length - 1 : hover, r = rows[i], p = rows[i - 1], f = function (v) { return price(v); };
       var t = (hover === null ? "최근: " : "") + iso(r[0]) + (res === "w" ? " 주" : "") + " · 시 " + f(r[1]) + " · 고 " + f(r[2]) + " · 저 " + f(r[3]) + " · 종 " + f(r[4]) + (p ? " · " + (res === "w" ? "전주" : "전일") + " 대비 " + pct(r[4] / p[4] - 1) : "");
       if (opt.entry && opt.entry.c && r[0] > num(opt.entry.d)) t += " · 설정 이후 " + pct(r[4] / opt.entry.c - 1);
       opt.readout.textContent = t;

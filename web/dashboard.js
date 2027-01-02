@@ -10,7 +10,9 @@
   var md = function (s) { return s ? Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)) : ""; };
   var none = function (v) { return v === null || v === undefined; };
   var pct = function (v, d) { return none(v) ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(d === undefined ? 1 : d) + "%"; };
-  var money = function (v) { return none(v) ? "—" : "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  // 1달러가 안 되는 코인은 소수 자리를 늘려 적는다
+  var money = function (v) { if (none(v)) return "—"; var d = v >= 1 || v <= 0 ? 2 : v >= 0.01 ? 4 : 8; return "$" + v.toLocaleString("en-US", { minimumFractionDigits: Math.min(d, 4), maximumFractionDigits: d }); };
+  var eok = function (v) { var a = Math.abs(v) / 1e8; return (v < 0 ? "−" : "+") + (a >= 10 ? Math.round(a).toLocaleString("ko-KR") : a.toFixed(1)) + "억 달러"; };
   var tone = function (v) { return none(v) || Math.abs(v) < 0.0005 ? "" : v > 0 ? " up" : " down"; };
   var FULL = { ret: 0.2, day: 0.03 };   // 색이 가장 진해지는 수익률
 
@@ -81,7 +83,7 @@
     var past = board.holdings.filter(function (h) { return h.end && !none(met(h).ret); }), whole = past.length ? average(ok.concat(past), ret) : null;
     var tile = function (t, v, sub, cls) { return '<div class="tile"><h2>' + t + '</h2><p class="big' + (cls || "") + '">' + v + '</p><p class="sub">' + sub + "</p></div>"; };
     $("tiles").innerHTML =
-      tile("사이클 위치", ss.length ? C.KINDS.map(function (k) { return k + " " + ss.filter(function (s) { return s.kind === k; }).length; }).join(" · ") : "—", latest ? "최근 검증 " + md(latest.date) + ", " + esc(latest.name) : "등록한 위치가 없습니다") +
+      tile("사이클 위치", ss.length ? C.KINDS.map(function (k) { return [k, ss.filter(function (s) { return s.kind === k; }).length]; }).filter(function (x) { return x[1]; }).map(function (x, i, a) { return '<span style="white-space:nowrap">' + x.join(" ") + (i < a.length - 1 ? " ·" : "") + "</span>"; }).join(" ") : "—", latest ? "최근 검증 " + md(latest.date) + ", " + esc(latest.name) : "등록한 위치가 없습니다") +
       tile("ETF·종목", hs.length ? hs.length + "개" : "—", hs.length ? "오름 " + up + " · 내림 " + dn + (wt ? " · 종가 대기 " + wt : "") : "등록한 종목이 없습니다") +
       tile("평균 수익률", pct(a), none(whole) ? "설정일부터, 비중을 반영한 평균" : "비중을 반영한 평균. 뺀 종목까지 넣으면 " + pct(whole), tone(a)) +
       tile("같은 기간 S&amp;P500", pct(b), "각 종목과 같은 날 " + C.BENCH + "를 샀다면", tone(b));
@@ -97,18 +99,38 @@
   }
   function renderStatus() {
     var ss = live(board.subjects), box = $("status");
-    if (!ss.length) { box.innerHTML = '<div class="empty"><p>아직 등록한 위치가 없습니다. 기술이나 산업을 발표하고 위치를 검증한 뒤 넣으면 여기에 네모칸으로 나타납니다.</p><button type="button" class="btn main" data-panel="open">첫 위치 등록하기</button></div>'; return; }
-    var both = C.KINDS.every(function (k) { return ss.some(function (s) { return s.kind === k; }); });
-    box.innerHTML = '<div class="kinds' + (both ? " two" : "") + '">' + C.KINDS.map(function (k) {
+    if (!ss.length) { box.innerHTML = '<div class="empty"><p>아직 등록한 위치가 없습니다. 기술, 산업, 코인을 발표하고 위치를 검증한 뒤 넣으면 여기에 네모칸으로 나타납니다.</p><button type="button" class="btn main" data-panel="open">첫 위치 등록하기</button></div>'; return; }
+    var many = C.KINDS.filter(function (k) { return ss.some(function (s) { return s.kind === k; }); }).length;
+    box.innerHTML = '<div class="kinds n' + many + '">' + C.KINDS.map(function (k) {
       var list = ss.filter(function (s) { return s.kind === k; });
       if (!list.length) return "";
       list.sort(function (a, b) { return C.current(b).date < C.current(a).date ? -1 : 1; });
       return '<div class="kind"><h3>' + k + '</h3><div class="boxes">' + list.map(function (s) {
         var c = C.current(s), p = C.previous(s), w = mark[s.id];
-        return '<button type="button" class="box' + (w ? " wait" : "") + '" data-subject="' + esc(s.id) + '"><span class="nm"><span>' + esc(s.name) + "</span><span>" + (s.type || "") + '</span></span><span class="st">' + c.stage + '</span><span class="dr">' + C.dirLabel(s.kind, c.stage, c.dir) + "</span>" + curve(s.kind, c) +
+        return '<button type="button" class="box' + (w ? " wait" : "") + '" data-subject="' + esc(s.id) + '"><span class="nm"><span>' + esc(s.name) + "</span><span>" + (s.type || "") + '</span></span><span class="st">' + c.stage + '</span><span class="dr">' + C.dirLabel(s.kind, c.stage, c.dir) + "</span>" + (k === "코인" ? todayLine(c) : "") + curve(s.kind, c) +
           '<span class="ft"><span' + (w ? ' class="tagw">반영 대기' : ">" + md(c.date) + " 검증") + "</span><span>" + (p ? "이전 " + p.stage : "첫 기록") + "</span></span></button>";
       }).join("") + "</div></div>";
     }).join("") + "</div>";
+  }
+
+  // ---------- 코인: 오늘 자료로 본 단계 ----------
+  // 자료는 비트코인 기준이다. 위치는 모임에서 투표로 정하고, 자료가 가리키는 단계는 나란히 보여 주기만 한다.
+  function todayLine(c) {
+    var r = C.coinRead(B.coin); if (!r) return "";
+    return '<span class="td' + (r.stage && r.stage !== c.stage ? " accent" : "") + '">오늘 자료로는 ' + (r.stage ? "<b>" + r.stage + "</b>" : "<b>갈림</b>") + "</span>";
+  }
+  function todayBlock() {
+    var n = B.coin, r = C.coinRead(n), e = r && n.etf, won = function (v) { return "$" + Math.round(v).toLocaleString("en-US"); };
+    if (!r) return '<h3>오늘 자료</h3><p class="h">비트코인 자료를 아직 받지 못했습니다. 다음 갱신 때 들어옵니다.</p>';
+    var row = function (k, v, sub, st, cls) { return "<li><span>" + k + "</span><div><b>" + v + "</b><small>" + sub + "</small></div><em" + (cls ? ' class="' + cls + '"' : "") + ">" + st + "</em></li>"; };
+    return "<h3>오늘 자료 <small>비트코인, " + md(n.asof) + " 종가 " + won(n.price) + "</small></h3><ul>" +
+      row("MVRV", n.mvrv.toFixed(2) + "배", "시장 전체 평균 매입가 " + won(n.cost), r.stages[0]) +
+      row("반감기", n.days.toLocaleString("ko-KR") + "일째", n.next ? "다음은 " + n.next.slice(0, 4) + "년 " + Number(n.next.slice(5, 7)) + "월쯤" : "", r.stages[1]) +
+      row("실현 시총", "석 달 " + pct(n.rc90), "한 달 " + pct(n.rc30), r.stages[2]) +
+      (e ? row("ETF 자금", "한 달 " + eok(e.d30), "석 달 " + eok(e.d90) + ", " + md(e.asof) + "까지", r.etf === "same" ? "같은 쪽" : "엇갈림", r.etf === "same" ? "" : "accent")
+        : '<li><span>ETF 자금</span><div><small>' + (n.etfState === "nokey" ? "아직 연결 전입니다." : n.etfState === "badkey" ? "열쇠가 맞지 않습니다." : "지금은 받지 못했습니다.") + ' <a href="https://farside.co.uk/btc/" target="_blank" rel="noopener">직접 보기</a></small></div><em>—</em></li>') +
+      "</ul><p>" + (r.stage ? "세 질문 중 " + (r.votes === 3 ? "셋 모두" : "둘이") + " <b>" + C.withJosa(r.stage) + "</b> 가리킵니다." : "세 질문이 모두 갈립니다. 직전 단계를 유지하고 토의할 때입니다.") + (r.etf === "cross" ? " ETF 자금은 실현 시총과 반대쪽이라 한 번 더 따져 볼 만합니다." : "") + " 위치는 투표로 정합니다.</p>" +
+      '<p class="src">자료: <a href="https://coinmetrics.io/" target="_blank" rel="noopener">Coin Metrics</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC 4.0</a>)로 계산' + (e ? ', ETF 자금 <a href="https://coinmico.com" target="_blank" rel="noopener">Data by Coinmico</a>' : "") + "</p>";
   }
 
   // ---------- 주식맵 ----------
@@ -129,21 +151,21 @@
       return '<button type="button" class="grp" data-subject="' + esc(s.id) + '" title="' + esc(s.kind + " " + s.name + ", " + where(s)) + '" style="left:' + g.x + "px;top:" + g.y + "px;width:" + g.w + "px;height:" + g.head + 'px"><span><b>' + esc(s.name) + "</b> " + c.stage + "</span></button>" +
         g.tiles.map(function (t) {
           var h = t.item.h, m = met(h), okk = m.status === "ok", v = okk ? (by === "day" ? m.day : m.ret) : null, o = by === "day" ? m.ret : m.day, w = mark[h.id];
-          var f = Math.max(12, Math.min(34, t.w / (h.ticker.length * 0.78 + 0.9), t.h / 3.1)), f2 = Math.max(12, f * 0.68), three = t.h > f * 1.2 + f2 * 1.2 + 26 && t.w > 104, two = t.h > f * 1.2 + f2 * 1.2 + 4 && t.w > 50;
+          var tkr = C.short(h.ticker), f = Math.max(12, Math.min(34, t.w / (tkr.length * 0.78 + 0.9), t.h / 3.1)), f2 = Math.max(12, f * 0.68), three = t.h > f * 1.2 + f2 * 1.2 + 26 && t.w > 104, two = t.h > f * 1.2 + f2 * 1.2 + 4 && t.w > 50;
           var val = okk ? pct(v) : m.status === "missing" ? "가격 없음" : "종가 대기", won = okk ? money(m.base.c) + " → " + money(m.last.c) : "", four = three && t.h > f * 1.2 + f2 * 1.2 + 44 && t.w > won.length * 7.3 + 12;
-          return '<button type="button" class="sq' + (w ? " pend" : "") + '" data-hold="' + esc(h.id) + '" aria-label="' + esc(h.ticker + " " + nameOf(h.ticker) + ", " + s.name + " " + c.stage + ", " + (okk ? "설정일부터 " + pct(m.ret) + ", 전일 대비 " + pct(m.day) : val)) + '" style="left:' + t.x.toFixed(1) + "px;top:" + t.y.toFixed(1) + "px;width:" + t.w.toFixed(1) + "px;height:" + t.h.toFixed(1) + "px;background:" + TM.color(v, FULL[by]) + '">' +
-            '<b style="font-size:' + f.toFixed(1) + 'px">' + esc(h.ticker) + "</b>" + (two ? '<i style="font-size:' + (okk ? f2 : Math.min(f2, 14)).toFixed(1) + 'px">' + val + "</i>" : "") + (three && okk ? "<small>" + (by === "day" ? "설정일부터 " : "전일 ") + pct(o) + "</small>" : "") + (four && okk ? '<small class="mono">' + won + "</small>" : "") + "</button>";
+          return '<button type="button" class="sq' + (w ? " pend" : "") + '" data-hold="' + esc(h.id) + '" aria-label="' + esc(tkr + " " + nameOf(h.ticker) + ", " + s.name + " " + c.stage + ", " + (okk ? "설정일부터 " + pct(m.ret) + ", 전일 대비 " + pct(m.day) : val)) + '" style="left:' + t.x.toFixed(1) + "px;top:" + t.y.toFixed(1) + "px;width:" + t.w.toFixed(1) + "px;height:" + t.h.toFixed(1) + "px;background:" + TM.color(v, FULL[by]) + '">' +
+            '<b style="font-size:' + f.toFixed(1) + 'px">' + esc(tkr) + "</b>" + (two ? '<i style="font-size:' + (okk ? f2 : Math.min(f2, 14)).toFixed(1) + 'px">' + val + "</i>" : "") + (three && okk ? "<small>" + (by === "day" ? "설정일부터 " : "전일 ") + pct(o) + "</small>" : "") + (four && okk ? '<small class="mono">' + won + "</small>" : "") + "</button>";
         }).join("");
     }).join("");
     var F = FULL[by], st = [-1, -0.5, -0.2, 0, 0.2, 0.5, 1];
-    $("legend").innerHTML = '<span class="scale"><em>' + pct(-F, 0) + "</em>" + st.map(function (k) { return '<span style="background:' + TM.color(k * F, F) + '"></span>'; }).join("") + "<em>" + pct(F, 0) + '</em></span><span>빨강은 오름, 파랑은 내림</span><span>네모 크기는 비중</span>' + (B.prices && B.prices.asof ? "<span>" + md(B.prices.asof) + " 미국 종가</span>" : "") + (B.sample ? '<span class="accent">예시 가격 (실제 아님)</span>' : "");
+    $("legend").innerHTML = '<span class="scale"><em>' + pct(-F, 0) + "</em>" + st.map(function (k) { return '<span style="background:' + TM.color(k * F, F) + '"></span>'; }).join("") + "<em>" + pct(F, 0) + '</em></span><span>빨강은 오름, 파랑은 내림</span><span>네모 크기는 비중</span>' + (B.prices && B.prices.asof ? "<span>" + md(B.prices.asof) + " 미국 종가" + (B.prices.coin ? ", " + md(B.prices.coin) + " 코인 종가" : "") + "</span>" : "") + (B.sample ? '<span class="accent">예시 가격 (실제 아님)</span>' : "");
   }
 
   // 네모에 마우스를 올리거나 초점을 두면 나오는 설명
   function showTip(el, x, y) {
     var h = C.byId(board.holdings, el.getAttribute("data-hold")), t = $("tip"); if (!h) return;
     var m = met(h), s = subjectOf(h), row = function (k, v, c) { return "<dt>" + k + '</dt><dd class="' + (c || "") + '">' + v + "</dd>"; };
-    t.innerHTML = "<h4>" + esc(h.ticker) + (nameOf(h.ticker) ? " " + esc(nameOf(h.ticker)) : "") + "</h4><p>" + esc(s.kind + " " + s.name + ", " + where(s)) + "</p><dl>" +
+    t.innerHTML = "<h4>" + esc(C.short(h.ticker)) + (nameOf(h.ticker) ? " " + esc(nameOf(h.ticker)) : "") + "</h4><p>" + esc(s.kind + " " + s.name + ", " + where(s)) + "</p><dl>" +
       (m.status === "ok" ? row("설정일부터", pct(m.ret), tone(m.ret)) + row("전일 대비", pct(m.day), tone(m.day)) + row("설정일 종가 " + md(m.base.d), money(m.base.c)) + row("최근 종가 " + md(m.last.d), money(m.last.c)) + row("같은 기간 S&amp;P500", pct(m.bench)) : row("설정일", md(h.date)) + row("종가", m.status === "missing" ? "찾지 못함" : "대기 중")) + row("비중", C.WEIGHTS[h.weight - 1]) + "</dl>";
     t.hidden = false;
     var r = t.getBoundingClientRect();
@@ -165,7 +187,7 @@
     var num = function (v, c) { return '<td class="num' + (c || "") + '">' + v + "</td>"; };
     // [제목, 숫자 칸인가, 한 칸 그리기(종목, 가격, 사이클)]
     var cols = [
-      ["ETF·종목", 0, function (h) { return '<td><button type="button" class="lk" data-hold="' + esc(h.id) + '">' + esc(h.ticker) + '</button><span class="s">' + esc(nameOf(h.ticker)) + "</span></td>"; }],
+      ["ETF·종목", 0, function (h) { return '<td><button type="button" class="lk" data-hold="' + esc(h.id) + '">' + esc(C.short(h.ticker)) + '</button><span class="s">' + esc(nameOf(h.ticker)) + "</span></td>"; }],
       ["사이클 위치", 0, function (h, m, s) { return "<td>" + (s ? esc(s.name) + '<span class="s">' + (h.end ? md(h.end) + "에 뺌" : esc(where(s))) + "</span>" : "—") + "</td>"; }],
       ["비중", 0, function (h) { return "<td>" + C.WEIGHTS[h.weight - 1] + (mark[h.id] ? '<span class="s tagw">반영 대기</span>' : "") + "</td>"; }],
       ["설정일 종가", 1, function (h, m) { return num(m.base ? at(m.base) : '<span class="s">' + (m.status === "missing" ? "가격 없음" : "종가 대기") + "</span>"); }],
@@ -226,17 +248,17 @@
     var m = met(h), s = subjectOf(h), nm = nameOf(h.ticker), wait = !!mark[h.id];
     var fact = function (k, v, c, sm) { return "<div><dt>" + k + '</dt><dd class="' + (c || "") + '">' + v + (sm ? " <small>" + sm + "</small>" : "") + "</dd></div>"; };
     var seg = function (attr, list, on) { return list.map(function (x) { return '<button type="button" class="btn sm" ' + attr + '="' + x[0] + '" aria-pressed="' + (x[0] === on) + '">' + x[1] + "</button>"; }).join(""); };
-    dc.innerHTML = '<div class="dh"><div><h2 id="c-title">' + esc(h.ticker) + (nm ? " <small>" + esc(nm) + "</small>" : "") + "</h2><p>" + (s ? esc(s.kind + " " + s.name) + ": " + esc(where(s)) : "") + (h.end ? " (" + md(h.end) + "에 뺌)" : "") + "</p></div>" + X + "</div>" +
+    dc.innerHTML = '<div class="dh"><div><h2 id="c-title">' + esc(C.short(h.ticker)) + (nm ? " <small>" + esc(nm) + "</small>" : "") + "</h2><p>" + (s ? esc(s.kind + " " + s.name) + ": " + esc(where(s)) : "") + (h.end ? " (" + md(h.end) + "에 뺌)" : "") + "</p></div>" + X + "</div>" +
       '<dl class="facts" style="margin:0">' + fact("설정일부터", pct(m.ret, 2), tone(m.ret)) + fact("설정일 종가", m.base ? money(m.base.c) : "대기 중", "", m.base ? md(m.base.d) + (m.base.d !== h.date ? " (" + md(h.date) + " 휴장)" : "") : md(h.date) + " 설정") + (m.end ? fact("뺀 날 종가", money(m.end.c), "", md(m.end.d)) : fact("최근 종가", m.last ? money(m.last.c) : "—", "", m.last ? md(m.last.d) : "") + fact("전일 대비", pct(m.day, 2), tone(m.day))) + fact("같은 기간 S&amp;P500", pct(m.bench, 2)) + "</dl>" +
       '<div class="bar"><div class="seg" role="group" aria-label="보는 기간">' + seg("data-range", [["set", "설정일부터"], ["3m", "3개월"], ["6m", "6개월"], ["1y", "1년"], ["all", "전체"]], "") + '</div><div class="seg" role="group" aria-label="차트 모양">' + seg("data-mode", [["candle", "봉"], ["line", "선"]], ST.mode) + "</div></div>" +
       '<p id="cread"></p><div id="cchart"><p class="muted" style="padding:60px 16px;text-align:center">차트를 불러오는 중입니다.</p></div><p class="hint" id="chint"></p>' +
       '<div class="acts">' + (wait ? '<p class="tagw">반영 대기 중이라 아직 바꿀 수 없습니다.</p>' : h.end ? '<button type="button" class="btn sm" data-ask="past">기록 지우기</button>' : '<div class="seg" role="group" aria-label="비중 바꾸기"><span>비중</span>' + seg("data-weight", C.WEIGHTS.map(function (w, i) { return [String(i + 1), w]; }), String(h.weight)) + '</div><button type="button" class="btn sm" data-ask="hold">맵에서 빼기</button>') +
-      '<a class="btn sm end" href="https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(h.ticker.replace("-", ".")) + '" target="_blank" rel="noopener">트레이딩뷰에서 보기</a></div>';
+      '<a class="btn sm end" href="https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(C.isCoin(h.ticker) ? "CRYPTO:" + C.short(h.ticker) + "USD" : h.ticker.replace("-", ".")) + '" target="_blank" rel="noopener">트레이딩뷰에서 보기</a></div>';
     dc.dataset.id = id; show(dc, '[data-hold="' + id + '"]');
     loadPrices(h.ticker, function (p) {
       if (!dc.open || dc.dataset.id !== id) return;
       if (!p || !(p.d || []).length) { $("cchart").innerHTML = '<p class="muted" style="padding:48px 16px;text-align:center">' + (m.status === "missing" ? "이 티커의 가격을 찾지 못했습니다. 철자가 맞는지 확인해 주세요." : "차트 자료가 아직 없습니다. 다음 갱신 때 들어옵니다.") + "</p>"; return; }
-      chart = window.BCStockChart($("cchart"), { ticker: h.ticker, daily: p.d, weekly: p.w || [], entry: m.base || null, end: m.end || null, money: money, sample: !!B.sample, mode: ST.mode, readout: $("cread"),
+      chart = window.BCStockChart($("cchart"), { ticker: C.short(h.ticker), daily: p.d, weekly: p.w || [], entry: m.base || null, end: m.end || null, money: money, sample: !!B.sample, mode: ST.mode, readout: $("cread"),
         onRange: function (key, res) {
           Array.prototype.forEach.call(dc.querySelectorAll("[data-range]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-range") === key)); });
           $("chint").textContent = (res === "d" ? "일봉" : "주봉") + "입니다. 끌면 이동, 휠로 확대·축소, 두 번 누르면 전체 보기." + (m.base ? " 빨간 화살표가 설정일 종가 자리입니다." : " 설정일 종가가 정해지면 빨간 화살표가 나타납니다.");
@@ -253,8 +275,9 @@
     var s = C.byId(board.subjects, id); if (!s) return;
     var c = C.current(s), g = C.sheet(s.kind, s.type), hs = live(board.holdings).filter(function (h) { return h.subject === id; }), wait = !!mark[id];
     ds.innerHTML = '<div class="dh"><div><h2 id="s-title">' + esc(s.name) + " <small>" + s.kind + (s.type ? ", " + s.type : "") + "</small></h2><p>" + esc(where(s)) + " (" + md(c.date) + " 검증)</p></div>" + X + "</div>" +
-      '<div class="sheet"><h3>판독지</h3><div class="scroll-x" style="padding:0"><table><thead><tr><th scope="col">위치</th>' + g.questions.map(function (q) { return '<th scope="col">' + q + "</th>"; }).join("") + "</tr></thead><tbody>" + C.CYCLES[s.kind].stages.map(function (x) { return "<tr" + (x === c.stage ? ' class="now"' : "") + "><td>" + x + (x === c.stage ? " (지금)" : "") + "</td>" + g.guide[x].map(function (t) { return "<td>" + t + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div></div>" +
-      (hs.length ? '<div class="hist"><h3>연결된 ETF·종목</h3><div class="seg" style="padding:4px 0 8px">' + hs.map(function (h) { var m = met(h); return '<button type="button" class="btn sm" data-hold="' + esc(h.id) + '">' + esc(h.ticker) + ' <span class="mono' + tone(m.ret) + '">' + (none(m.ret) ? "" : pct(m.ret)) + "</span></button>"; }).join("") + "</div></div>" : "") +
+      (s.kind === "코인" ? '<div class="today">' + todayBlock() + "</div>" : "") +
+      '<div class="sheet"><h3>판독지</h3><div class="scroll-x" style="padding:0"><table><thead><tr><th scope="col">위치</th>' + g.questions.map(function (q) { return '<th scope="col">' + q + "</th>"; }).join("") + "</tr></thead><tbody>" + C.CYCLES[s.kind].stages.map(function (x) { return "<tr" + (x === c.stage ? ' class="now"' : "") + "><td>" + x + (x === c.stage ? " (지금)" : "") + "</td>" + g.guide[x].map(function (t) { return "<td>" + t + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>" + (g.note ? '<p class="h">' + g.note + "</p>" : "") + "</div>" +
+      (hs.length ? '<div class="hist"><h3>연결된 ETF·종목</h3><div class="seg" style="padding:4px 0 8px">' + hs.map(function (h) { var m = met(h); return '<button type="button" class="btn sm" data-hold="' + esc(h.id) + '">' + esc(C.short(h.ticker)) + ' <span class="mono' + tone(m.ret) + '">' + (none(m.ret) ? "" : pct(m.ret)) + "</span></button>"; }).join("") + "</div></div>" : "") +
       '<div class="hist"><h3>지난 기록</h3><ol>' + s.history.slice().reverse().map(function (r, i, a) { var b = a[i + 1]; return '<li><span class="mono">' + r.date + "</span><div><strong>" + r.stage + "</strong>, " + C.dirLabel(s.kind, r.stage, r.dir) + (b ? '<span class="muted"> ' + (b.stage !== r.stage ? "(" + b.stage + "에서 바뀜)" : b.dir !== r.dir ? "(위치는 그대로, 방향이 바뀜)" : "(그대로)") + "</span>" : "") + (r.memo ? "<p>" + esc(r.memo) + "</p>" : "") + "</div></li>"; }).join("") + "</ol></div>" +
       '<div class="acts">' + (wait ? '<p class="tagw">반영 대기 중이라 아직 바꿀 수 없습니다.</p>' : '<button type="button" class="btn sm main" data-again>위치 다시 정하기</button><button type="button" class="btn sm" data-ask="subject">현황판에서 빼기</button>') + "</div>";
     ds.dataset.id = id; show(ds, '[data-subject="' + id + '"]');
@@ -313,7 +336,14 @@
     var cy = C.CYCLES[F.kind], ss = live(board.subjects).filter(function (s) { return s.kind === F.kind && !mark[s.id]; }), s = F.subject ? C.byId(board.subjects, F.subject) : null;
     if (F.subject && !s) F.subject = "";
     segOf("f-kind", C.KINDS.map(function (k) { return [k, k]; }), F.kind);
-    $("f-subject-lab").textContent = "어떤 " + (F.kind === "산업" ? "산업" : "기술") + "인가요";
+    $("f-subject-lab").textContent = "어떤 " + F.kind + "인가요";
+    // 코인 사이클은 비트코인으로 판정하기로 했으므로, 처음 넣을 때 이름을 미리 적어 둔다
+    var coin = F.kind === "코인";
+    if (coin && !F.name && !ss.length) { F.name = cy.eg; F.auto = true; } else if (!coin && F.auto) { F.name = ""; F.auto = false; }
+    if ($("f-name").value !== F.name) $("f-name").value = F.name;
+    $("f-today").hidden = !coin; $("f-today").innerHTML = coin ? todayBlock() : "";
+    $("f-rows-h").textContent = (coin ? "코인과 미국 상장 ETF·주식" : "미국 상장 ETF와 주식, 코인") + "을 넣을 수 있습니다. 이름이나 티커를 치면 찾아 줍니다. 종가는 자동으로 들어옵니다.";
+    $("f-date-h").textContent = "이날의 종가가 수익률의 기준이 됩니다. 미국 종목은 한국 시각으로 다음 날 오전부터 들어오고, 코인은 다음 날 오전 9시 가격이 그날 종가입니다.";
     $("f-subject").innerHTML = '<option value="">새로 추가</option>' + ss.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === F.subject ? " selected" : "") + ">" + esc(x.name) + " (지금 " + C.current(x).stage + ")</option>"; }).join("");
     $("f-subject").hidden = !ss.length;
     $("f-new").hidden = !!s; $("f-name").placeholder = "예: " + cy.eg;
@@ -321,12 +351,12 @@
     var type = s ? s.type : cy.types ? F.type : null;
     $("f-type-wrap").hidden = !cy.types || !!s;
     if (cy.types && !s) { segOf("f-type", Object.keys(cy.types).map(function (k) { return [k, k]; }), F.type); $("f-type-h").textContent = cy.types[F.type].eg; }
-    // 판독지: 고른 기술·산업에 맞는 단계와 기준
+    // 판독지: 고른 기술·산업·코인에 맞는 단계와 기준
     var g = C.sheet(F.kind, type), cur = s ? C.current(s) : null;
     if (s && F.stage === null) F.stage = "keep";
     if (!s && F.stage === "keep") F.stage = null;
     $("f-stage").innerHTML = (s ? '<label class="keep"><input type="radio" name="stage" value="keep"' + (F.stage === "keep" ? " checked" : "") + "><span><b>지금 위치 그대로</b><br><span class=\"muted\" style=\"font-size:13px\">" + esc(where(s)) + "</span></span></label>" : "") +
-      cy.stages.map(function (x) { return '<label><input type="radio" name="stage" value="' + x + '"' + (F.stage === x ? " checked" : "") + "><b>" + x + "</b><ul>" + g.guide[x].map(function (t, i) { return "<li><span>" + g.questions[i] + "</span> " + t + "</li>"; }).join("") + "</ul></label>"; }).join("");
+      cy.stages.map(function (x) { return '<label><input type="radio" name="stage" value="' + x + '"' + (F.stage === x ? " checked" : "") + "><b>" + x + "</b><ul>" + g.guide[x].map(function (t, i) { return "<li><span>" + (g.short || g.questions)[i] + "</span> " + t + "</li>"; }).join("") + "</ul></label>"; }).join("");
     drawDir();
   }
   function drawDir() {
@@ -336,7 +366,7 @@
   }
   function drawRows() {
     $("f-rows").innerHTML = F.rows.map(function (r, i) {
-      return '<div class="row" data-i="' + i + '"><input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="sug-' + i + '" aria-label="ETF·종목 ' + (i + 1) + '" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="예: SOXX, 엔비디아" value="' + esc(r.t) + '"><button type="button" class="x" data-del aria-label="이 줄 지우기"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"></path></svg></button>' +
+      return '<div class="row" data-i="' + i + '"><input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="sug-' + i + '" aria-label="ETF·종목 ' + (i + 1) + '" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="' + (F.kind === "코인" ? "예: 비트코인, ETH" : "예: SOXX, 엔비디아") + '" value="' + esc(r.t) + '"><button type="button" class="x" data-del aria-label="이 줄 지우기"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"></path></svg></button>' +
         '<p class="nmk"></p><div class="w" role="group" aria-label="비중"><span>비중</span>' + C.WEIGHTS.map(function (w, k) { return '<button type="button" class="btn" data-w="' + (k + 1) + '" aria-pressed="' + (r.w === k + 1) + '">' + w + "</button>"; }).join("") + '</div><ul class="sug" role="listbox" id="sug-' + i + '" hidden></ul></div>';
     }).join("");
     Array.prototype.forEach.call($("f-rows").children, function (el) { hintRow(el); });
@@ -354,34 +384,38 @@
     el.src = "us-tickers.js"; el.onload = function () { end(window.BC_US_TICKERS ? "ok" : "fail"); }; el.onerror = function () { end("fail"); };
     document.head.appendChild(el);
   }
+  // 코인을 발표할 때는 BTC 처럼 기호만 쳐도 코인으로 본다. 미국 종목에도 같은 티커가 있기 때문이다.
+  function tickerOf(raw) { var t = C.ticker(raw); return F.kind === "코인" && TK.get(t + "-USD") ? t + "-USD" : t; }
   function hintRow(el) {
-    var raw = F.rows[Number(el.dataset.i)].t.trim(), t = C.ticker(raw), k = TK.get(t), out = "";
+    var raw = F.rows[Number(el.dataset.i)].t.trim(), t = tickerOf(raw), k = TK.get(t), no = F.kind === "코인" || C.isCoin(t) ? TK.noCoin(raw) : null, out = "";
     if (!t) out = "";
+    else if (no) out = no + ": 종가 자료가 없어 아직 넣을 수 없는 코인입니다.";
     else if (k) out = k.n + " (" + k.k + ")";
+    else if (C.isCoin(t)) out = "목록에 없는 코인입니다. 종가 자료가 없을 수 있습니다.";
     else if (C.isKorean(t)) out = "한국 종목은 아직 종가를 자동으로 받지 못합니다.";
     else if (dir === "wait") out = "";
-    else if (byName(raw)) out = byName(raw).t + " (" + byName(raw).k + ")";
+    else if (byName(raw)) out = C.short(byName(raw).t) + " (" + byName(raw).k + ")";
     else if (TK.find(raw, 1).length) out = "아래에서 골라 주세요.";
     else if (C.isTicker(t)) out = dir === "ok" ? "미국 상장 목록에 없는 티커입니다. 철자를 확인해 주세요. 막 상장한 종목이면 그대로 넣어도 됩니다." : "철자가 맞으면 그대로 넣어도 됩니다.";
     else out = "맞는 종목을 찾지 못했습니다. 영문 이름이나 티커로 쳐 보세요.";
     el.querySelector(".nmk").textContent = out;
   }
   // 목록에서 고르지 않고 이름만 정확히 친 경우
-  function byName(text) { var s = String(text).trim().toLowerCase(), a = s ? TK.find(s, 1)[0] : null; return a && (a.n.toLowerCase() === s || String(a.e || "").toLowerCase() === s) ? a : null; }
+  function byName(text) { var s = String(text).trim().toLowerCase(), a = s ? TK.find(s, 1, F.kind)[0] : null; return a && (a.n.toLowerCase() === s || String(a.e || "").toLowerCase() === s) ? a : null; }
   function suggest(el, open) {
-    var ul = el.querySelector(".sug"), inp = el.querySelector("input"), list = open ? TK.find(inp.value, 7) : [];
-    if (list.length === 1 && list[0].t === C.ticker(inp.value)) list = [];
+    var ul = el.querySelector(".sug"), inp = el.querySelector("input"), list = open ? TK.find(inp.value, 7, F.kind) : [];
+    if (list.length === 1 && list[0].t === tickerOf(inp.value)) list = [];
     ul.hidden = !list.length; inp.setAttribute("aria-expanded", String(!!list.length)); inp.removeAttribute("aria-activedescendant");
-    ul.innerHTML = list.map(function (x, i) { return '<li role="option" id="' + ul.id + "-" + i + '" aria-selected="false" data-t="' + x.t + '"><b>' + x.t + "</b><span>" + esc(x.n) + "</span><em>" + x.k + "</em></li>"; }).join("");
+    ul.innerHTML = list.map(function (x, i) { return '<li role="option" id="' + ul.id + "-" + i + '" aria-selected="false" data-t="' + x.t + '"><b>' + C.short(x.t) + "</b><span>" + esc(x.n) + "</span><em>" + x.k + "</em></li>"; }).join("");
   }
   function pick(el, t) { F.rows[Number(el.dataset.i)].t = t; el.querySelector("input").value = t; suggest(el, false); hintRow(el); $("e-holdings").textContent = ""; }
 
-  $("f-kind").addEventListener("click", function (ev) { var b = ev.target.closest("[data-v]"); if (!b || b.dataset.v === F.kind) return; F.kind = b.dataset.v; F.subject = ""; F.stage = null; F.dir = "stay"; clearErr(); drawTop(); document.querySelector('#f-kind [data-v="' + F.kind + '"]').focus(); });
+  $("f-kind").addEventListener("click", function (ev) { var b = ev.target.closest("[data-v]"); if (!b || b.dataset.v === F.kind) return; F.kind = b.dataset.v; F.subject = ""; F.stage = null; F.dir = "stay"; clearErr(); drawTop(); drawRows(); document.querySelector('#f-kind [data-v="' + F.kind + '"]').focus(); });
   $("f-subject").addEventListener("change", function () { F.subject = this.value; F.stage = null; F.dir = "stay"; clearErr(); drawTop(); });
   $("f-type").addEventListener("click", function (ev) { var b = ev.target.closest("[data-v]"); if (!b) return; F.type = b.dataset.v; drawTop(); document.querySelector('#f-type [data-v="' + F.type + '"]').focus(); });
   $("f-stage").addEventListener("change", function (ev) { F.stage = ev.target.value; F.dir = "stay"; $("e-stage").textContent = ""; drawDir(); });
   $("f-dir").addEventListener("click", function (ev) { var b = ev.target.closest("[data-v]"); if (!b) return; F.dir = b.dataset.v; drawDir(); document.querySelector('#f-dir [data-v="' + F.dir + '"]').focus(); });
-  $("f-name").addEventListener("input", function () { F.name = this.value; $("e-name").textContent = ""; });
+  $("f-name").addEventListener("input", function () { F.name = this.value; F.auto = false; $("e-name").textContent = ""; });
   $("f-date").addEventListener("input", function () { F.date = this.value; $("e-date").textContent = ""; });
   $("f-memo").addEventListener("input", function () { F.memo = this.value; });
   $("f-more").addEventListener("click", function () { F.rows.push({ t: "", w: 3 }); drawRows(); $("f-rows").lastElementChild.querySelector("input").focus(); });
@@ -397,12 +431,14 @@
     var el = ev.target.closest(".row"); if (!el || !ev.target.matches("input")) return;
     var li = el.querySelectorAll(".sug li"), on = el.querySelector('.sug li[aria-selected="true"]'), k = Array.prototype.indexOf.call(li, on);
     if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && li.length) { ev.preventDefault(); k = (k + (ev.key === "ArrowDown" ? 1 : -1) + li.length) % li.length; if (on) on.setAttribute("aria-selected", "false"); li[k].setAttribute("aria-selected", "true"); ev.target.setAttribute("aria-activedescendant", li[k].id); }
-    else if (ev.key === "Enter") { ev.preventDefault(); if (on) pick(el, on.dataset.t); else if (li.length && !TK.get(C.ticker(ev.target.value))) pick(el, li[0].dataset.t); else suggest(el, false); }
+    else if (ev.key === "Enter") { ev.preventDefault(); if (on) pick(el, on.dataset.t); else if (li.length && !TK.get(tickerOf(ev.target.value))) pick(el, li[0].dataset.t); else suggest(el, false); }
     else if (ev.key === "Escape" && li.length) { ev.stopPropagation(); suggest(el, false); }
   });
   $("form").addEventListener("submit", function (ev) {
     ev.preventDefault(); clearErr();
-    F.rows.forEach(function (r) { var k = TK.get(C.ticker(r.t)) ? null : byName(r.t); if (k) r.t = k.t; });
+    F.rows.forEach(function (r) { var t = tickerOf(r.t), k = TK.get(t) ? null : byName(r.t); if (k) r.t = k.t; else if (C.isCoin(t)) r.t = t; });
+    var no = F.rows.map(function (r) { return F.kind === "코인" || C.isCoin(C.ticker(r.t)) ? TK.noCoin(r.t) : null; }).filter(Boolean);
+    if (no.length) { $("e-holdings").textContent = no.join(", ") + ": 종가 자료가 없어 아직 넣을 수 없는 코인입니다."; $("f-rows").scrollIntoView({ block: "center", behavior: "smooth" }); return; }
     var rows = F.rows.filter(function (r) { return r.t.trim(); }), req = { op: "add", date: F.date, subject: F.subject ? { id: F.subject } : { kind: F.kind, type: C.CYCLES[F.kind].types ? F.type : null, name: C.clean(F.name, 24) } };
     if (F.stage && F.stage !== "keep") req.position = { stage: F.stage, dir: F.dir };
     if (rows.length) req.holdings = rows.map(function (r) { return { ticker: C.ticker(r.t), weight: r.w }; });
@@ -443,7 +479,7 @@
   function renderStamp() {
     var a = B.prices && B.prices.asof;
     $("asof").textContent = (a ? "가격 " + a + " 종가 · " : "") + (B.generated ? "자료 생성 " + stamp(B.generated) : "");
-    $("gen").textContent = "가격은 깃허브가 하루 세 번 새로 받습니다. 미국 장이 끝난 뒤의 종가만 쓰고, 장중 가격은 쓰지 않습니다. 출처: Alpha Vantage.";
+    $("gen").textContent = "가격은 깃허브가 하루 세 번 새로 받습니다. 미국 장이 끝난 뒤의 종가만 쓰고, 장중 가격은 쓰지 않습니다. 코인은 쉬는 날이 없어 한국 시각 오전 9시에 하루를 끊습니다. 출처: Alpha Vantage.";
   }
   useData(); F = fresh(); drawForm(); renderStamp(); renderAll(); watch();
   if (window.ResizeObserver) { var lastW = 0; new ResizeObserver(function () { var w = $("map").clientWidth; if (Math.abs(w - lastW) > 1) { lastW = w; renderMap(); if (tight() !== wasTight) renderTable(); } }).observe($("map")); } else window.addEventListener("resize", renderMap);

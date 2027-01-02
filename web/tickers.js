@@ -1,6 +1,7 @@
 // 티커 찾기: 추가 창에서 이름이나 티커를 치면 골라 넣을 수 있게 한다.
 //  - L: 스터디에서 자주 볼 것. "티커|이름|종류|찾기말"
 //  - KS, KE: 한글 이름을 붙인 주식과 ETF. "티커|이름|찾기말"
+//  - CO: 종가가 들어오는 것을 확인한 코인. "기호|이름|찾기말". 티커는 BTC-USD 모양이 된다. 새 코인은 scripts/check-coins.mjs 로 확인하고 넣는다
 //  - 나머지 미국 상장 종목 전체는 us-tickers.js 에 있고, 추가 창을 열 때 load() 로 붙인다(영문 이름)
 (function (root) {
   "use strict";
@@ -92,6 +93,9 @@
     "ARGT|글로벌X 아르헨티나|아르헨티나;ILF|아이셰어즈 남미 40|남미;KSA|아이셰어즈 사우디|사우디;VNQ|뱅가드 미국 리츠|리츠 부동산;SCHH|슈왑 미국 리츠|리츠 부동산;IYR|아이셰어즈 미국 부동산|리츠 부동산;KBE|SPDR 은행|은행 금융;KBWB|인베스코 대형 은행|은행 금융;IAI|아이셰어즈 증권사|증권 금융;KIE|SPDR 보험|보험 금융;VFH|뱅가드 금융|금융",
     "IHI|아이셰어즈 의료기기|의료기기;VHT|뱅가드 헬스케어|헬스케어;PPH|반에크 제약|제약;XRT|SPDR 소매|소비재 유통;ITB|아이셰어즈 주택건설|주택;IYC|아이셰어즈 소비재|소비재;PEJ|인베스코 레저|여행 외식;ESPO|반에크 게임|게임;HERO|글로벌X 게임|게임;VIXY|단기 변동성(VIX)|변동성;UVXY|레버리지 변동성(VIX) 1.5배|변동성 레버리지;DBMF|아이엠지피 매니지드 퓨처스|대체투자"
   ];
+  var CO = "BTC|비트코인|bitcoin;ETH|이더리움|ethereum;XRP|리플|ripple 엑스알피;SOL|솔라나|solana;DOGE|도지코인|dogecoin 밈코인;ADA|에이다|cardano 카르다노;AVAX|아발란체|avalanche;LINK|체인링크|chainlink;SUI|수이|sui;HBAR|헤데라|hedera;LTC|라이트코인|litecoin;XLM|스텔라루멘|stellar;BCH|비트코인캐시|bitcoin cash;DOT|폴카닷|polkadot;UNI|유니스왑|uniswap;AAVE|에이브|aave;NEAR|니어프로토콜|near protocol;SHIB|시바이누|shiba inu 밈코인";
+  var NO = { BNB: "비앤비", TRX: "트론", HYPE: "하이퍼리퀴드" };   // 확인해 보니 종가 자료가 없는 코인(2027-01-02)
+  CO.split(";").forEach(function (x) { var p = x.split("|"); L.push({ t: p[0] + "-USD", n: p[1], k: "코인", q: p[2] + " " + p[0] + " 코인 암호화폐 가상자산" }); });
   [[KS, "주식"], [KE, "ETF"]].forEach(function (g) { g[0].join(";").split(";").forEach(function (x) { var p = x.split("|"); if (!L.some(function (y) { return y.t === p[0]; })) L.push({ t: p[0], n: p[1], k: g[1], q: p[2] || "" }); }); });
   var by = {}, full = {}, rest = [], squash = function (s) { return s.replace(/[\s·,.()&-]/g, ""); };
   var ready = function (x) { x.q = (x.n + " " + x.q + " " + (x.e || "")).toLowerCase(); x.z = squash(x.q); return x; };
@@ -101,6 +105,8 @@
     list: L, count: function () { return L.length + rest.length; },
     // 한글 이름이 있으면 그것, 없으면 전체 목록의 영문 이름(full: true)
     get: function (t) { return by[t] || full[t] || null; },
+    // 종가 자료가 없어 넣을 수 없는 코인이면 그 이름
+    noCoin: function (text) { var s = String(text || "").trim().toUpperCase().replace(/-USD$/, ""); return NO[s] || Object.keys(NO).map(function (k) { return NO[k]; }).filter(function (n) { return n === s; })[0] || null; },
     // 전체 목록 붙이기: 한 줄에 "티커|영문 이름|E(ETF)"
     load: function (text) {
       if (rest.length || !text) return;
@@ -111,7 +117,8 @@
       });
     },
     // 티커가 똑같은 것, 티커가 그 글자로 시작하는 것, 이름이 그 말로 시작하는 것, 이름 안에 들어 있는 것 순서
-    find: function (text, max) {
+    // first: 먼저 보여 줄 종류(코인을 발표할 때는 "코인")
+    find: function (text, max, first) {
       var s = String(text || "").trim().toLowerCase().replace(/\s+/g, " "), t = s.toUpperCase().replace(/\./g, "-"), z = squash(s), out = [];
       if (!s) return [];
       var score = function (x) {
@@ -123,7 +130,7 @@
         if (z.length > 1 && (x.q.indexOf(s) >= 0 || x.z.indexOf(z) >= 0)) return x.full ? 7 : 6;
         return -1;
       };
-      L.concat(rest).forEach(function (x, i) { var v = score(x); if (v >= 0) out.push([v, x.full ? (x.k === "ETF" ? 1 : 0) : 0, x.full ? x.t.length : 0, i, x]); });
+      L.concat(rest).forEach(function (x, i) { var v = score(x); if (v >= 0) out.push([first && x.k === first ? v - 10 : v, x.full ? (x.k === "ETF" ? 1 : 0) : 0, x.full ? x.t.length : 0, i, x]); });
       out.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3] - b[3]; });
       return out.slice(0, max || 7).map(function (r) { return r[4]; });
     }
