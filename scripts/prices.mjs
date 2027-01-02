@@ -1,7 +1,8 @@
-// 종가 받기: Alpha Vantage 무료 키(하루 25번)로 미국 ETF·주식의 일봉과 주봉을 받아 둔다.
+// 종가 받기: Alpha Vantage 무료 키(하루 25번)로 미국 ETF·주식과 코인의 일봉과 주봉을 받아 둔다.
 //  - 받은 원자료는 data/raw/prices 에만 둔다. 저장소에는 올리지 않고, 깃허브 자동 실행의 캐시에만 남긴다.
 //  - 하루 한도 안에서 급한 것부터 받는다: S&P500 → 새로 넣은 종목 → 오래된 종목 → 분할 기록 → 주봉 → 이름
 //  - 장중 가격은 쓰지 않는다. 미국 장이 끝난 날의 종가만 쓴다.
+//  - 코인은 쉬는 날이 없다. 하루는 세계 표준시 자정(한국 시각 오전 9시)에 끝나고, 다 끝난 날의 종가만 쓴다. 요청은 하루에 한 번이면 된다.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -27,10 +28,13 @@ export function lastSession(now = new Date()) {
   while (weekday(d) === 0 || weekday(d) === 6) d = addDays(d, -1);
   return d;
 }
+// 코인 티커는 "BTC-USD" 처럼 적는다. 미국 종목에도 BTC, ETH 같은 티커가 있어 섞이지 않게 한다.
+export const isCoin = (t) => /^[A-Z0-9]{2,10}-USD$/.test(t);
+export const coinDay = (now = new Date()) => addDays(now.toISOString().slice(0, 10), -1);   // 다 끝난 마지막 하루(세계 표준시)
 
 // ---------- Alpha Vantage ----------
 // 서버가 보내는 안내 문장에는 키가 들어 있을 수 있어, 문장을 그대로 남기거나 화면에 싣지 않는다.
-class AlphaVantage {
+export class AlphaVantage {
   constructor(key, used) { this.key = key; this.used = used; this.stop = null; this.gap = GAP; this.last = 0; this.failed = 0; }
   left() { return this.stop ? 0 : Math.max(0, DAY_LIMIT - this.used); }
   async get(params) {
@@ -56,7 +60,7 @@ class AlphaVantage {
     return { kind: this.stop || (this.left() > 0 ? "error" : "limit") };
   }
 }
-function series(j) {
+export function series(j) {
   const key = Object.keys(j).find((k) => /Time Series/i.test(k)), out = {};
   for (const [d, v] of Object.entries((key && j[key]) || {})) {
     const r = ["1. open", "2. high", "3. low", "4. close"].map((k) => Number(v[k]));
@@ -112,42 +116,44 @@ export async function updatePrices({ tickers, bench, dir, key, known = () => nul
   if (offline) return done("ok");
   if (!key) return done("nokey");
 
-  const session = lastSession(now), ny = newYork(now), qFile = join(dir, "_quota.json"), q = await readJson(qFile, {});
+  const session = lastSession(now), coin = coinDay(now), asked = new Set(), ny = newYork(now), qFile = join(dir, "_quota.json"), q = await readJson(qFile, {});
   const av = new AlphaVantage(key, q.date === ny.date ? q.used : 0);
   const daily = async (t) => {
-    const r = await av.get({ function: "TIME_SERIES_DAILY", symbol: t, outputsize: "compact" }), rec = recs[t];
+    const c = isCoin(t), rec = recs[t], to = c ? coin : session;
+    const r = await av.get(c ? { function: "DIGITAL_CURRENCY_DAILY", symbol: t.slice(0, -4), market: "USD" } : { function: "TIME_SERIES_DAILY", symbol: t, outputsize: "compact" });
     if (r.kind === "ok") {
       const got = series(r.data);
-      for (const d of Object.keys(got)) if (d <= session) rec.daily[d] = got[d];      // 끝나지 않은 날의 값은 버린다
+      asked.add(t);
+      for (const d of Object.keys(got)) if (d <= to) rec.daily[d] = got[d];      // 끝나지 않은 날의 값은 버린다
       for (const d of Object.keys(rec.daily).sort().slice(0, -800)) delete rec.daily[d];
       if (Object.keys(got).length) { rec.missing = null; dirty.add(t); }
-    } else if (r.kind === "notfound") { rec.missing = ny.date; dirty.add(t); }
+    } else if (r.kind === "notfound" || (c && r.kind === "premium")) { rec.missing = ny.date; dirty.add(t); }
   };
   if (lastOf(recs[bench]) < session) await daily(bench);
-  const fresh = lastOf(recs[bench]) || session;
-  const need = tickers.filter((t) => lastOf(recs[t]) < fresh && !(recs[t].missing && addDays(recs[t].missing, 3) > ny.date)).sort((a, b) => (lastOf(recs[a]) < lastOf(recs[b]) ? -1 : lastOf(recs[a]) > lastOf(recs[b]) ? 1 : 0));
+  const fresh = lastOf(recs[bench]) || session, due = (t) => (isCoin(t) ? coin : fresh);
+  const need = tickers.filter((t) => lastOf(recs[t]) < due(t) && !(recs[t].missing && addDays(recs[t].missing, 3) > ny.date)).sort((a, b) => (lastOf(recs[a]) < lastOf(recs[b]) ? -1 : lastOf(recs[a]) > lastOf(recs[b]) ? 1 : 0));
   for (const t of need) if (av.left() > 0) await daily(t);
   for (const t of all) {
     const rec = recs[t];
-    if (av.left() <= 0 || !lastOf(rec) || (rec.splitsAt && !(jumped(rec) && rec.splitsAt < ny.date))) continue;
+    if (isCoin(t) || av.left() <= 0 || !lastOf(rec) || (rec.splitsAt && !(jumped(rec) && rec.splitsAt < ny.date))) continue;
     const r = await av.get({ function: "SPLITS", symbol: t });
     if (r.kind === "ok" && Array.isArray(r.data.data)) { rec.splits = r.data.data.map((s) => ({ d: String(s.effective_date), f: Number(s.split_factor) })).filter((s) => /^\d{4}-\d{2}-\d{2}$/.test(s.d) && s.f > 0); rec.splitsAt = ny.date; dirty.add(t); }
     else if (r.kind === "notfound" || r.kind === "premium") { rec.splits = rec.splits || []; rec.splitsAt = ny.date; dirty.add(t); }
   }
   for (const t of tickers) {
-    const rec = recs[t]; if (av.left() <= 0 || rec.weekly || !lastOf(rec)) continue;
+    const rec = recs[t]; if (isCoin(t) || av.left() <= 0 || rec.weekly || !lastOf(rec)) continue;   // 코인 주봉은 일봉을 묶어서 만든다
     const r = await av.get({ function: "TIME_SERIES_WEEKLY", symbol: t });
     if (r.kind === "ok") { const w = series(r.data), keep = Object.keys(w).sort().slice(-320); rec.weekly = Object.fromEntries(keep.map((d) => [d, w[d]])); dirty.add(t); }
     else if (r.kind === "notfound" || r.kind === "premium") { rec.weekly = {}; dirty.add(t); }
   }
   for (const t of tickers) {
-    const rec = recs[t]; if (av.left() <= 0 || rec.name || known(t) || !lastOf(rec)) continue;
+    const rec = recs[t]; if (isCoin(t) || av.left() <= 0 || rec.name || known(t) || !lastOf(rec)) continue;
     const r = await av.get({ function: "SYMBOL_SEARCH", keywords: t });
     if (r.kind === "ok") { const m = (r.data.bestMatches || []).find((x) => x["1. symbol"] === t); rec.name = m ? String(m["2. name"]).slice(0, 80) : t; dirty.add(t); }
   }
   for (const t of dirty) await writeFile(join(dir, t + ".json"), JSON.stringify(recs[t]), "utf8");
   await writeFile(qFile, JSON.stringify({ date: ny.date, used: av.used }), "utf8");
-  const late = tickers.some((t) => !recs[t].missing && lastOf(recs[t]) < fresh);
+  const late = tickers.some((t) => !recs[t].missing && !asked.has(t) && lastOf(recs[t]) < due(t));
   const out = done(av.stop === "badkey" ? "badkey" : late ? (av.failed ? "error" : "limit") : "ok");
   out.used = av.used; out.failed = av.failed;
   return out;

@@ -1,0 +1,26 @@
+name: 코인 종가 확인
+
+# 코인 찾기 목록에 새 코인을 넣기 전에 종가가 들어오는지 본다. 화면은 바꾸지 않는다.
+on:
+  workflow_dispatch:
+    inputs:
+      coins:
+        description: "코인 기호 (예: BTC,ETH,SOL). 하나에 하루 한도 25번 중 1번을 씁니다."
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: 종가 확인
+        env:
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
+          COINS: ${{ inputs.coins }}
+        run: node scripts/check-coins.mjs "$COINS"
