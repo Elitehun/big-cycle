@@ -1,7 +1,7 @@
 // 종목 차트: 봉·선, 끌어서 이동, 휠·두 손가락으로 확대·축소. 설정일 종가 자리에 빨간 화살표를 찍는다.
 (function (root) {
   "use strict";
-  var UP = "#D65A5A", DOWN = "#5A8DE8", ARROW = "#FF3B30", INK = "#F2F3F5", INK2 = "#D5D8DE", MUTED = "#A9AFBA", GRID = "#1B1E24", LINE = "#23262D", GROUND = "#0A0B0D", PANEL = "#111317";
+  var UP = "#D65A5A", DOWN = "#5A8DE8", ARROW = "#FF3B30", INK = "#F3F6F8", INK2 = "#D5DCE1", MUTED = "#AAB5BE", GRID = "rgba(255, 255, 255, .07)", LINE = "rgba(255, 255, 255, .14)", GROUND = "rgba(5, 9, 13, .42)", DARK = "#0B1117", PANEL = "#121A21";   // 유리판이 비치도록 바탕은 반투명
   var MONO = '"IBM Plex Mono", "Noto Sans KR", "Malgun Gothic", ui-monospace, Consolas, monospace', SANS = '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   var iso = function (n) { n = String(n); return n.slice(0, 4) + "-" + n.slice(4, 6) + "-" + n.slice(6, 8); };
   var num = function (s) { return Number(String(s).replace(/-/g, "")); };
@@ -117,12 +117,12 @@
       // 끝낸 종목은 끝낸 날 종가에 점을 찍는다
       var en = opt.end && opt.end.c ? indexOf(opt.end.d) : -1;
       if (en >= 0 && X(en) >= L && X(en) <= L + PW) {
-        ctx.fillStyle = INK; ctx.strokeStyle = GROUND; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(en), Y(opt.end.c), 5, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = INK; ctx.strokeStyle = DARK; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(en), Y(opt.end.c), 5, 0, 7); ctx.fill(); ctx.stroke();
         ctx.font = "12px " + SANS; ctx.textAlign = "right"; ctx.fillStyle = INK2; ctx.fillText("뺀 날", X(en) - 9, Y(opt.end.c) - 10);
       }
       // 최근 종가 표
       var last = rows[rows.length - 1];
-      if (last && Y(last[4]) > T && Y(last[4]) < T + PH) tags.push({ v: last[4], y: Y(last[4]), fill: INK, ink: GROUND });
+      if (last && Y(last[4]) > T && Y(last[4]) < T + PH) tags.push({ v: last[4], y: Y(last[4]), fill: INK, ink: DARK });
       if (tags.length === 2 && Math.abs(tags[0].y - tags[1].y) < 20) { var up2 = tags[0].y <= tags[1].y, mid = (tags[0].y + tags[1].y) / 2; tags[up2 ? 0 : 1].y = mid - 10.5; tags[up2 ? 1 : 0].y = mid + 10.5; }
       // 눈금 숫자는 가격 표와 겹치지 않는 것만 적는다
       ctx.font = "12px " + MONO; ctx.textAlign = "left"; ctx.fillStyle = MUTED;
@@ -136,7 +136,7 @@
       if (hover !== null && rows[hover]) {
         var hx = crisp(X(hover)), hy = Y(rows[hover][4]);
         ctx.strokeStyle = INK; ctx.globalAlpha = 0.5; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx, T); ctx.lineTo(hx, T + PH); ctx.stroke(); ctx.globalAlpha = 1;
-        ctx.fillStyle = INK; ctx.strokeStyle = GROUND; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(hx, hy, 4, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = INK; ctx.strokeStyle = DARK; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(hx, hy, 4, 0, 7); ctx.fill(); ctx.stroke();
       }
       ctx.strokeStyle = LINE; ctx.lineWidth = 1; ctx.strokeRect(L + 0.5, T + 0.5, PW - 1, PH - 1);
       if (opt.sample) { ctx.font = "700 13px " + SANS; ctx.textAlign = "left"; ctx.fillStyle = "#F5B841"; ctx.fillText("예시 가격 (실제 아님)", L + 10, T + 16); }
@@ -147,7 +147,7 @@
       var fromBelow = T + PH - y >= 92 || T + PH - y >= y - T, s = fromBelow ? 1 : -1, len = 38, tip = y + s * 5;
       ctx.save(); ctx.beginPath();
       ctx.moveTo(x, tip); ctx.lineTo(x - 10, tip + s * 13); ctx.lineTo(x - 4, tip + s * 13); ctx.lineTo(x - 4, tip + s * len); ctx.lineTo(x + 4, tip + s * len); ctx.lineTo(x + 4, tip + s * 13); ctx.lineTo(x + 10, tip + s * 13); ctx.closePath();
-      ctx.lineJoin = "round"; ctx.strokeStyle = GROUND; ctx.lineWidth = 5; ctx.stroke(); ctx.fillStyle = ARROW; ctx.fill();
+      ctx.lineJoin = "round"; ctx.strokeStyle = DARK; ctx.lineWidth = 5; ctx.stroke(); ctx.fillStyle = ARROW; ctx.fill();
       var d = opt.entry.d, t1 = "설정일 " + Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)), t2 = "종가 " + opt.money(opt.entry.c);
       ctx.font = "700 12px " + SANS; var w = ctx.measureText(t1).width; ctx.font = "500 12px " + SANS; w = Math.max(w, ctx.measureText(t2).width) + 20;
       var bx = Math.max(L + 4, Math.min(L + PW - w - 4, x - w / 2)), by = fromBelow ? tip + len + 4 : tip - len - 4 - 42;

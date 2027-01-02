@@ -94,8 +94,8 @@
     var W = 200, H = 58, d = "", i, u, Y = function (v) { return 6 + (1 - v) * (H - 14); };
     for (i = 0; i <= 60; i++) { u = i / 60; d += (i ? "L" : "M") + (u * W).toFixed(1) + " " + Y(C.posY(kind, u)).toFixed(1); }
     var x = C.posX(kind, c.stage, c.dir), y = Y(C.posY(kind, x)), hollow = c.dir === "split";
-    return '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="#6F7682" stroke-width="1.6" stroke-linejoin="round"></path><circle cx="' + (x * W).toFixed(1) + '" cy="' + y.toFixed(1) + '" r="6.5" fill="' + (hollow ? "#0A0B0D" : "#F5B841") + '" stroke="' + (hollow ? "#F5B841" : "#0A0B0D") + '" stroke-width="' + (hollow ? 2.4 : 2) + '"></circle></svg>' +
-      '<div style="display:grid;grid-template-columns:repeat(' + C.CYCLES[kind].stages.length + ',1fr);font-size:11px;text-align:center" aria-hidden="true">' + C.CYCLES[kind].stages.map(function (s) { return '<span style="color:' + (s === c.stage ? "#F2F3F5;font-weight:700" : "#A9AFBA") + '">' + s + "</span>"; }).join("") + "</div>";
+    return '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><path d="' + d + '" pathLength="1" fill="none" stroke="#93A2AD" stroke-width="1.6" stroke-linejoin="round"></path><circle cx="' + (x * W).toFixed(1) + '" cy="' + y.toFixed(1) + '" r="6.5" fill="' + (hollow ? "#0A0B0D" : "#F5B841") + '" stroke="' + (hollow ? "#F5B841" : "#0A0B0D") + '" stroke-width="' + (hollow ? 2.4 : 2) + '"></circle></svg>' +
+      '<div style="display:grid;grid-template-columns:repeat(' + C.CYCLES[kind].stages.length + ',1fr);font-size:11px;text-align:center" aria-hidden="true">' + C.CYCLES[kind].stages.map(function (s) { return '<span style="color:' + (s === c.stage ? "var(--text);font-weight:700" : "var(--muted)") + '">' + s + "</span>"; }).join("") + "</div>";
   }
   function renderStatus() {
     var ss = live(board.subjects), box = $("status");
@@ -142,7 +142,7 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-color]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-color") === by)); });
     $("colorby").hidden = !hs.length; $("legend").hidden = !hs.length;
     host.classList.toggle("none", !hs.length);
-    if (!hs.length) { host.style.height = "auto"; host.innerHTML = '<div class="empty"><p>아직 등록한 ETF·종목이 없습니다. 오른쪽 추가에서 넣으면 비중만큼 큰 네모로 나타나고, 매일 종가로 수익률이 바뀝니다.</p><button type="button" class="btn" data-panel="open">ETF·종목 추가하기</button></div>'; return; }
+    if (!hs.length) { host.style.height = "auto"; host.innerHTML = '<div class="empty"><p>아직 등록한 ETF·종목이 없습니다. 발표를 추가할 때 함께 넣으면 비중만큼 큰 네모로 나타나고, 매일 종가로 수익률이 바뀝니다.</p><button type="button" class="btn" data-panel="open">ETF·종목 추가하기</button></div>'; return; }
     if (W < 100) return;
     var n = hs.length, small = W < 560, H = small ? Math.min(1100, Math.max(300, n * 92)) : n <= 3 ? 270 : n <= 6 ? 360 : n <= 12 ? 460 : n <= 20 ? 560 : 660;
     host.style.height = H + "px";
@@ -450,12 +450,11 @@
     if (box) { var tgt = box.matches("input") ? box : box.querySelector("input, button"); if (tgt) tgt.focus(); box.scrollIntoView({ block: "center", behavior: "smooth" }); }
   });
 
-  // 넓은 화면에서는 옆에 펼쳐지고, 좁은 화면에서는 오른쪽에서 밀려 나온다
-  var narrow = window.matchMedia("(max-width: 1080px)"), panelOpen = false;
+  // 오른쪽에서 밀려 나온다. 좁은 화면에서는 뒤를 어둡게 덮는다
+  var narrow = window.matchMedia("(max-width: 980px)"), panelOpen = false;
   function setPanel(open, focus) {
     panelOpen = open; document.body.classList.toggle("panel-closed", !open); if (open) loadTickers();
     Array.prototype.forEach.call(document.querySelectorAll('[data-panel="open"][aria-expanded]'), function (b) { b.setAttribute("aria-expanded", String(open)); });
-    if (open && !narrow.matches) { var top = $("panel").getBoundingClientRect().top; if (top < 0 || top > window.innerHeight * 0.6) $("panel").scrollIntoView({ block: "start", behavior: "smooth" }); }
     if (open) $("panel").scrollTop = 0;
     if (focus) setTimeout(function () { var el = open ? document.querySelector("#f-kind button[aria-pressed=true]") : narrow.matches ? $("btn-panel-fab") : $("btn-panel"); if (el) el.focus({ preventScroll: true }); }, 60);
   }
@@ -472,9 +471,16 @@
     if (b.hasAttribute("data-seen")) { ST.results.splice(Number(b.dataset.seen), 1); save(); return renderNotes(); }
   });
   $("backdrop").addEventListener("click", function () { setPanel(false, true); });
-  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && panelOpen && narrow.matches && !dc.open && !ds.open) setPanel(false, true); });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && panelOpen && !dc.open && !ds.open) setPanel(false, true); });
 
-  function renderAll() { renderNotes(); renderTiles(); renderStatus(); renderMap(); renderTable(); }
+  // 왼쪽 메뉴 아래 작은 칸: 비트코인이 시장 전체 평균 매입가의 몇 배인가. 막대는 0.5배에서 4배까지, 한 눈금이 두 배다
+  function renderMini() {
+    var n = B.coin, box = $("mini"); box.hidden = !(n && n.mvrv); if (box.hidden) return;
+    var at = Math.max(2, Math.min(98, Math.log2(n.mvrv / 0.5) / 3 * 100));
+    box.innerHTML = "<h3>비트코인 MVRV</h3><b>" + n.mvrv.toFixed(2) + "배</b><span>평균 매입가 " + (n.mvrv < 1 ? "아래" : "위") + '</span><div class="gauge" style="--cut:33.3%" aria-hidden="true"><i style="left:' + at.toFixed(1) + '%"></i><em style="left:33.3%">본전</em><em class="end" style="left:100%">4배</em></div>';
+  }
+
+  function renderAll() { renderNotes(); renderTiles(); renderMini(); renderStatus(); renderMap(); renderTable(); }
   var stamp = function (s) { var d = new Date(s); return isNaN(d) ? "" : isoOf(d) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes()); };
   function renderStamp() {
     var a = B.prices && B.prices.asof;

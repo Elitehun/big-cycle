@@ -1,37 +1,118 @@
-/* BIG CYCLE 모든 화면이 함께 쓰는 바탕·글꼴·색과 위쪽 메뉴. 색을 바꾸려면 여기 한 곳만 고친다. */
+/* BIG CYCLE 모든 화면이 함께 쓰는 바탕 그림, 색, 글꼴, 왼쪽 메뉴, 유리판 칸. 색을 바꾸려면 여기 한 곳만 고친다.
+   밤이 기본이고, 메뉴의 스위치를 켜면 html 에 mist 가 붙어 안개 낀 낮이 된다. 바탕 그림은 scripts/build-scene.mjs 가 만든다. */
 :root {
-  --ground: #0A0B0D; --panel: #111317; --line: #23262D; --line-strong: #3A3F49; --line-soft: #1B1E24;
-  --text: #F2F3F5; --text-2: #D5D8DE; --muted: #A9AFBA; --accent: #F5B841; --link: #8FC4FF;
-  --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+  --sky: #070B10;                       /* 그림이 뜨기 전 바탕색 */
+  --panel: rgba(12, 18, 24, .56);       /* 유리판 */
+  --ground: rgba(6, 10, 14, .46);       /* 유리판 안쪽 칸 */
+  --solid: #101820;                     /* 뒤가 비치면 안 되는 붙박이 칸 */
+  --pop: rgba(18, 25, 32, .985);         /* 떠 있는 설명과 목록 */
+  --line: rgba(255, 255, 255, .085); --line-strong: rgba(255, 255, 255, .17); --line-soft: rgba(255, 255, 255, .05);
+  --text: #F3F6F8; --text-2: #D5DCE1; --muted: #AAB5BE; --accent: #F5B841; --link: #A9D2F5; --up: #FF9A94; --down: #9FC0FA;
+  --ink: #0B1117;                       /* 밝은 단추 위의 글자 */
+  --head: #F3F6F8; --head-2: #F0F4F6; --foot: #C9D2D8;   /* 그림 위에 바로 놓이는 글자 */
+  --sheen: inset 0 1px 0 rgba(255, 255, 255, .1), 0 18px 44px rgba(2, 5, 8, .3);
+  --pad: 22px;                          /* 칸 안쪽 좌우 여백 */
+  --mono: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }
+:root.mist {
+  --sky: #8093A0; --panel: rgba(17, 25, 32, .66); --ground: rgba(8, 13, 18, .44); --solid: #1F2B34;
+  --line: rgba(255, 255, 255, .12); --line-strong: rgba(255, 255, 255, .24); --muted: #C8D1D7; --link: #C9E4FB; --up: #FFB4AE; --down: #B4CEFC;
+  --head: #0D1820; --head-2: #1B2B36; --foot: #F3F6F8;
+  --sheen: inset 0 1px 0 rgba(255, 255, 255, .16), 0 18px 44px rgba(20, 32, 40, .26);
+}
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+
 * { box-sizing: border-box; }
-html { background: var(--ground); }
-body { margin: 0; background: var(--ground); color: var(--text); font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 15px; line-height: 1.55; }
-a { color: var(--link); } a:hover { color: #BBDBFF; }
+html { background: var(--sky); }
+body { margin: 0; color: var(--text); font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 15px; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+a { color: var(--link); } a:hover { color: #D2E7FA; }
 button { font-family: inherit; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 h1, h2, h3, h4, p { margin: 0; }
 [hidden] { display: none !important; }
-.wrap { max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px) 56px; }
-.mono { font-family: var(--mono); }
-.muted { color: var(--muted); } .accent { color: var(--accent); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); } .accent { color: var(--accent); } .up { color: var(--up); } .down { color: var(--down); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* 위쪽 메뉴: 로고, Economic, Dashboard */
-.top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(18px, 3vw, 44px); border-bottom: 1px solid var(--line); }
-.logo { display: inline-flex; align-items: center; gap: 12px; min-height: 72px; color: var(--text); font-size: 21px; font-weight: 700; letter-spacing: 0.04em; text-decoration: none; white-space: nowrap; }
-.logo:hover { color: var(--text); }
-.logo svg { display: block; width: 30px; height: 30px; }
-.menu { display: flex; align-self: stretch; }
-.menu a { display: flex; align-items: center; min-height: 72px; padding: 0 16px; color: var(--muted); font-size: 15px; font-weight: 500; text-decoration: none; }
-.menu a:hover { color: var(--text); }
-.menu a[aria-current="page"] { color: var(--text); font-weight: 700; background: linear-gradient(var(--accent), var(--accent)) left bottom / 100% 2px no-repeat; }
-.top .asof { font-family: 'IBM Plex Mono', 'Noto Sans KR', 'Malgun Gothic', monospace; margin-left: auto; padding: 8px 0; font-size: 13px; color: var(--muted); }
-@media (max-width: 760px) {
-  .logo { min-height: 60px; font-size: 18px; gap: 9px; } .logo svg { width: 26px; height: 26px; }
-  .menu a { min-height: 60px; padding: 0 9px; font-size: 14px; }
-  .top .asof { flex-basis: 100%; margin: 0; padding: 7px 0 11px; font-size: 12px; }
+/* 바탕 그림: 화면을 내려도 그 자리에 있다. 안개 그림은 밤 그림 위에 겹쳐 두고 켜면 서서히 나타난다 */
+body::before, body::after { content: ""; position: fixed; z-index: -1; left: 0; right: 0; top: 0; height: 100vh; height: 100lvh; background: url(scene-night.svg) 50% 0 / max(100vw, 160vh) auto no-repeat; background-size: max(100vw, 160lvh) auto; }
+body::after { background-image: url(scene-mist.svg); opacity: 0; transition: opacity 1.1s ease; }
+:root.mist body::after { opacity: 1; }
+
+/* ---------- 왼쪽에 떠 있는 메뉴 ---------- */
+.wrap { max-width: 2400px; padding: 26px 32px 44px 284px; }
+.side { position: fixed; left: 20px; top: 20px; bottom: 20px; width: 236px; z-index: 12; display: flex; flex-direction: column; padding: 20px 14px 14px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 20px; box-shadow: var(--sheen); overflow: auto; scrollbar-width: none; }
+.side::-webkit-scrollbar { display: none; }
+.logo { display: flex; align-items: center; gap: 11px; padding: 2px 10px 20px; color: var(--text); font-size: 18px; font-weight: 700; letter-spacing: .03em; text-decoration: none; white-space: nowrap; } .logo:hover { color: var(--text); }
+.logo svg { display: block; flex: none; width: 26px; height: 26px; }
+.menu { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.menu + .menu { margin-top: 12px; padding-top: 12px; } .menu + .menu::before { content: ""; position: absolute; left: 10px; right: 10px; top: 0; border-top: 1px solid var(--line); }
+.menu a { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 0 12px; border-radius: 12px; color: var(--muted); font-size: 14px; font-weight: 500; text-decoration: none; transition: color .2s ease; }
+.menu a:hover { color: var(--text); } .menu a[aria-current], .menu a.on { color: var(--text); font-weight: 700; }
+.menu svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pill { position: absolute; left: 0; right: 0; top: 0; z-index: 0; height: 42px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 12px; background: rgba(255, 255, 255, .11); transition: transform .38s cubic-bezier(.3, .9, .3, 1); }
+.fill { flex: 1 1 0; min-height: 14px; }
+.mini { flex: none; padding: 13px 14px 14px; border: 1px solid var(--line-strong); border-radius: 14px; background: rgba(255, 255, 255, .045); }
+.mini h3 { font-size: 12px; font-weight: 500; color: var(--muted); } .mini b { font-size: 21px; font-weight: 700; } .mini span { margin-left: 6px; font-size: 12px; color: var(--text-2); }
+.mini .gauge { position: relative; height: 6px; margin: 12px 0 20px; border-radius: 3px; background: linear-gradient(90deg, #4F86DA 0 var(--cut), rgba(255, 255, 255, .2) var(--cut) 100%); }
+.mini .gauge.warn { background: linear-gradient(90deg, rgba(245, 184, 65, .5) 0 var(--cut), rgba(255, 255, 255, .2) var(--cut) 100%); } .mini .gauge.warn i { background: var(--text); }
+.mini .gauge i { position: absolute; top: -4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--accent); border: 2px solid #0E151B; }
+.mini .gauge em { position: absolute; top: 13px; font-style: normal; font-size: 11px; color: var(--muted); transform: translateX(-50%); white-space: nowrap; } .mini .gauge em.end { transform: translateX(-100%); }
+.sky { flex: none; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; margin-top: 8px; padding: 0 12px; background: transparent; border: 0; border-radius: 12px; color: var(--text-2); font-size: 13px; cursor: pointer; } @media (hover: hover) { .sky:hover { background: rgba(255, 255, 255, .06); } }
+.sky i { position: relative; flex: none; width: 38px; height: 22px; border-radius: 11px; background: rgba(255, 255, 255, .2); transition: background .25s ease; } .sky i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--text); transition: transform .25s ease; }
+.sky[aria-checked="true"] i { background: var(--accent); } .sky[aria-checked="true"] i::after { transform: translateX(16px); background: var(--ink); }
+.side .btn.main { flex: none; margin-top: 8px; min-height: 46px; border-radius: 13px; }
+
+/* ---------- 화면 이름 ---------- */
+.head { padding: 10px 4px 62px; color: var(--head-2); text-shadow: 0 1px 14px rgba(0, 0, 0, .45); } .mist .head { text-shadow: none; }
+.head h1 { color: var(--head); font-size: 34px; font-weight: 700; line-height: 1.2; } .head p { margin-top: 6px; font-size: 14px; } .head .asof { margin-top: 2px; font-size: 13px; }
+
+/* ---------- 유리판 칸과 단추 ---------- */
+/* 뒤 그림이 흐리게 비친다. 아이폰 사파리는 여기에 변수를 쓰면 무시하므로 값을 그대로 적는다 */
+.side, .card, .tile, .board, .door, .note, .news { -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25); }
+.card, .tile, .board { background: var(--panel); border: 1px solid var(--line-strong); border-radius: 18px; box-shadow: var(--sheen); }
+.card { min-width: 0; overflow: hidden; } .card, .board { scroll-margin-top: 20px; }
+.card h2 { font-size: 16px; font-weight: 700; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px var(--pad); border-bottom: 1px solid var(--line); } .card-head p { font-size: 12px; }
+.tiles { display: grid; gap: 16px; }
+.tile { min-width: 0; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+.tile h2 { font-size: 13px; font-weight: 500; color: var(--muted); } .tile .big { font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; } .tile .sub { font-size: 13px; color: var(--muted); }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { min-height: 44px; padding: 0 16px; background: transparent; color: var(--text); border: 1px solid var(--line-strong); border-radius: 11px; font-size: 14px; font-weight: 500; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+.btn:hover { border-color: var(--text); }
+.btn[aria-pressed="true"], .btn.main { background: var(--text); color: var(--ink); border-color: var(--text); } .btn.main { font-weight: 700; } .btn.main:hover { background: #FFFFFF; }
+.btn.sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; } a.btn:hover { color: var(--text); }
+.x { flex: none; width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: var(--text); border: 1px solid var(--line-strong); border-radius: 12px; cursor: pointer; } .x:hover { border-color: var(--text); }
+#btn-panel-fab { display: none; } #backdrop { display: none; }
+.foot { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line-strong); display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--foot); text-shadow: 0 1px 10px rgba(0, 0, 0, .5); }
+
+/* ---------- 움직임: 그 화면을 처음 열 때 한 번 ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes pop { from { opacity: 0; transform: scale(.94); } }
+.in .side { animation: rise .6s cubic-bezier(.2, .8, .2, 1) backwards; } .in .head, .in .hero { animation: rise .6s .08s cubic-bezier(.2, .8, .2, 1) backwards; }
+.in .tile, .in .card, .in .board, .in .door { animation: rise .65s calc(var(--i, 4) * 75ms + .14s) cubic-bezier(.2, .8, .2, 1) backwards; }
+.in .tile:nth-child(1), .in .door:nth-child(1), .in .board { --i: 0; } .in .tile:nth-child(2), .in .door:nth-child(2) { --i: 1; } .in .tile:nth-child(3) { --i: 2; } .in .tile:nth-child(4) { --i: 3; }
+
+/* 세로가 낮은 화면: 작은 칸을 접어 단추가 잘리지 않게 한다 */
+@media (min-width: 981px) and (max-height: 709px) { .mini { display: none; } }
+@media (min-width: 981px) and (max-height: 620px) { .logo { padding-bottom: 10px; } .menu a { min-height: 36px; } .pill { height: 36px; } .menu + .menu { margin-top: 6px; padding-top: 6px; } .fill { min-height: 4px; } }
+
+/* ---------- 좁은 화면: 메뉴가 위로 올라간다 ---------- */
+@media (max-width: 980px) {
+  :root:not(.mist) body { background: linear-gradient(rgba(7, 11, 16, .42), rgba(7, 11, 16, .36) 190px, transparent 330px) no-repeat; }   /* 능선 위에 놓이는 화면 이름이 잘 읽히게 위쪽만 조금 어둡게 */
+  .wrap { padding: 88px 14px 96px; }
+  .side { right: 14px; left: 14px; top: 14px; bottom: auto; width: auto; flex-direction: row; align-items: center; padding: 7px 10px; border-radius: 16px; background: rgba(12, 18, 24, .86); overflow: visible; }
+  .logo { gap: 7px; padding: 0 4px; font-size: 15px; } .logo svg { width: 21px; height: 21px; }
+  .menu { flex-direction: row; margin-left: auto; } .menu a { padding: 0 8px; min-height: 44px; font-size: 14px; white-space: nowrap; } .menu a svg, .menu a.home, .menu.sec, .fill, .mini, .side .btn.main, .sky span { display: none; }
+  .sky { width: auto; margin: 0 0 0 4px; padding: 0 4px; }
+  .head { padding: 8px 4px 40px; } .head h1 { font-size: 30px; }
+  .tile { padding: 14px 16px; } .tile .big { font-size: 24px; }
+  #btn-panel-fab { display: inline-flex; align-items: center; gap: 8px; position: fixed; right: 14px; bottom: 16px; z-index: 10; box-shadow: 0 10px 28px rgba(0, 0, 0, .45); }
 }
-@media (max-width: 380px) { .logo { font-size: 16px; } .menu a { padding: 0 7px; } }
-.foot { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
+/* 휴대폰은 칸마다 흐림 효과를 주면 느려지므로 칸을 조금 더 진하게만 한다 */
+@media (max-width: 980px) and (pointer: coarse) { .card, .tile, .board, .door, .note, .news { -webkit-backdrop-filter: none; backdrop-filter: none; } :root { --panel: rgba(12, 18, 24, .72); } :root.mist { --panel: rgba(17, 25, 32, .8); } .in .side { animation: none; } }
+@media (max-width: 520px) { :root { --pad: 16px; } .card-head { padding-top: 14px; padding-bottom: 14px; } }
+@media (max-width: 400px) { .logo { font-size: 14px; } .menu a { padding: 0 6px; font-size: 13px; } .sky { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

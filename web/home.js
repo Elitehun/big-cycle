@@ -12,11 +12,11 @@
     var box = $("pic-econ"), e = B && B.econ;
     if (!e || !e.path || !e.path.length) { none("pic-econ", "경기 × 유동성 사분면"); return; }
     var W = box.clientWidth, H = box.clientHeight, p = 18, X = function (v) { return p + v / 100 * (W - 2 * p); }, Y = function (v) { return p + (100 - v) / 100 * (H - 2 * p); }, n = e.path.length, s = '<svg viewBox="0 0 ' + W + " " + H + '">';
-    s += '<path d="M' + X(e.cut) + " 0V" + H + "M0 " + Y(e.cut) + "H" + W + '" stroke="#3A3F49"></path>';
-    [[10, 20, "start", "금융장세"], [W - 10, 20, "end", "실적장세"], [10, H - 11, "start", "역실적장세"], [W - 10, H - 11, "end", "역금융장세"]].forEach(function (t) { s += '<text x="' + t[0] + '" y="' + t[1] + '" text-anchor="' + t[2] + '" font-size="12" font-weight="' + (t[3] === e.name ? 700 : 400) + '" fill="' + (t[3] === e.name ? "#F2F3F5" : "#A9AFBA") + '">' + t[3] + "</text>"; });
-    for (var i = 1; i < n; i++) s += '<path d="M' + X(e.path[i - 1][0]).toFixed(1) + " " + Y(e.path[i - 1][1]).toFixed(1) + "L" + X(e.path[i][0]).toFixed(1) + " " + Y(e.path[i][1]).toFixed(1) + '" stroke="#D5D8DE" stroke-width="2" stroke-linecap="round" opacity="' + (0.12 + 0.75 * i / n).toFixed(2) + '"></path>';
+    s += '<path d="M' + X(e.cut) + " 0V" + H + "M0 " + Y(e.cut) + "H" + W + '" stroke="var(--line-strong)"></path>';
+    [[10, 20, "start", "금융장세"], [W - 10, 20, "end", "실적장세"], [10, H - 11, "start", "역실적장세"], [W - 10, H - 11, "end", "역금융장세"]].forEach(function (t) { s += '<text x="' + t[0] + '" y="' + t[1] + '" text-anchor="' + t[2] + '" font-size="12" font-weight="' + (t[3] === e.name ? 700 : 400) + '" fill="' + (t[3] === e.name ? "var(--text)" : "var(--muted)") + '">' + t[3] + "</text>"; });
+    for (var i = 1; i < n; i++) s += '<path d="M' + X(e.path[i - 1][0]).toFixed(1) + " " + Y(e.path[i - 1][1]).toFixed(1) + "L" + X(e.path[i][0]).toFixed(1) + " " + Y(e.path[i][1]).toFixed(1) + '" stroke="var(--text-2)" stroke-width="2" stroke-linecap="round" opacity="' + (0.12 + 0.75 * i / n).toFixed(2) + '"></path>';
     var l = e.path[n - 1];
-    box.innerHTML = s + '<circle cx="' + X(l[0]) + '" cy="' + Y(l[1]) + '" r="8" fill="#F5B841" stroke="#0A0B0D" stroke-width="2"></circle></svg>';
+    box.innerHTML = s + '<circle cx="' + X(l[0]) + '" cy="' + Y(l[1]) + '" r="8" fill="var(--accent)" stroke="var(--ink)" stroke-width="2"></circle></svg>';
   }
   function dash() {
     var box = $("pic-dash"), b = B ? B.board : C.emptyBoard(), live = function (x) { return !x.end; }, hs = b.holdings.filter(live), ss = b.subjects.filter(live), M = B ? B.metrics : {};
@@ -26,7 +26,7 @@
     box.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '">' + TM.layout(g, W, H, 0, 2).map(function (r) {
       return r.tiles.map(function (t) {
         var m = M[t.item.h.id] || {}, f = Math.min(22, t.h / 3, t.w / (C.short(t.item.h.ticker).length * 0.8 + 1));
-        return '<rect x="' + t.x.toFixed(1) + '" y="' + t.y.toFixed(1) + '" width="' + t.w.toFixed(1) + '" height="' + t.h.toFixed(1) + '" fill="' + TM.color(m.status === "ok" ? m.ret : null, 0.2) + '"></rect>' + (f >= 11 ? '<text x="' + (t.x + t.w / 2).toFixed(1) + '" y="' + (t.y + t.h / 2 + f * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + f.toFixed(1) + '" font-weight="700" fill="#F2F3F5">' + esc(C.short(t.item.h.ticker)) + "</text>" : "");
+        return '<rect x="' + t.x.toFixed(1) + '" y="' + t.y.toFixed(1) + '" width="' + t.w.toFixed(1) + '" height="' + t.h.toFixed(1) + '" rx="8" fill="' + TM.color(m.status === "ok" ? m.ret : null, 0.2) + '"></rect>' + (f >= 11 ? '<text x="' + (t.x + t.w / 2).toFixed(1) + '" y="' + (t.y + t.h / 2 + f * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + f.toFixed(1) + '" font-weight="700" fill="var(--text)">' + esc(C.short(t.item.h.ticker)) + "</text>" : "");
       }).join("");
     }).join("") + "</svg>";
   }

@@ -71,6 +71,9 @@ jobs:
           git add data/state
           git diff --cached --quiet || git commit -m "자료 갱신 기록 [skip ci]"
           git push || echo "기록 저장 실패. 다음 실행에서 다시 시도합니다."
+      # 화면 모양을 바꾼 뒤에도 브라우저에 남은 옛 파일이 섞이지 않게, 올릴 때마다 파일 주소에 새 번호를 붙인다. 저장소의 파일은 바꾸지 않는다.
+      - name: 파일 주소에 번호 붙이기
+        run: sed -i -E 's/(href|src)="([a-z-]+\.(css|js))"/\1="\2?v=${{ github.run_id }}"/g' web/*.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

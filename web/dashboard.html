@@ -4,35 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070B10">
 <title>Dashboard · CYCLE BOARD</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="dashboard.css">
+<script>(function (c) { try { if (localStorage.getItem("bigcycle-sky") === "mist") c.add("mist"); } catch (e) {} try { if (!sessionStorage.getItem("bigcycle-in-dashboard")) { sessionStorage.setItem("bigcycle-in-dashboard", "1"); c.add("in"); } } catch (e) {} })(document.documentElement.classList);</script>
 </head>
 <body class="panel-closed">
+<header class="side">
+<a class="logo" href="index.html" aria-label="BIG CYCLE 홈"><svg viewBox="4 6 54 50" aria-hidden="true"><path d="M37.8 16A17 17 0 1 1 17.3 23.5" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M23.6 13.2L25 30.2 8.6 20.7z" fill="currentColor"/></svg>BIG CYCLE</a>
+<nav class="menu" aria-label="메뉴"><a class="home" href="index.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z"/></svg>홈</a><a href="economic.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16l4.5-6 3.5 3.5L17 5M13 5h4v4"/></svg>Economic</a><a href="dashboard.html" aria-current="page"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6v8H3zM11 3h6v5h-6zM11 10h6v7h-6zM3 13h6v4H3z"/></svg>Dashboard</a></nav>
+<nav class="menu sec" aria-label="이 화면"><span class="pill" aria-hidden="true"></span><a href="#sec-status"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 13c3 0 3-7 6-7s3 8 6 8 2-3 4-3"/></svg>사이클 현황판</a><a href="#sec-map"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h8v14H3zM13 3h4v6h-4zM13 11h4v6h-4z"/></svg>주식맵</a><a href="#list"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>종목 목록</a></nav>
+<div class="fill"></div>
+<div class="mini" id="mini" hidden></div>
+<button type="button" class="sky" role="switch" aria-checked="false" aria-label="안개 낀 낮으로 보기"><span>안개 낀 낮으로 보기</span><i></i></button>
+<button type="button" class="btn main" id="btn-panel" data-panel="open" aria-controls="panel" aria-expanded="false">발표 추가하기</button>
+</header>
 <div class="wrap">
 
-<header class="top">
-<a class="logo" href="index.html" aria-label="BIG CYCLE 홈"><svg viewBox="4 6 54 50" aria-hidden="true"><path d="M37.8 16A17 17 0 1 1 17.3 23.5" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M23.6 13.2L25 30.2 8.6 20.7z" fill="currentColor"/></svg>BIG CYCLE</a>
-<nav class="menu" aria-label="메뉴"><a href="economic.html">Economic</a><a href="dashboard.html" aria-current="page">Dashboard</a></nav>
-<p class="asof mono" id="asof"></p>
-</header>
-<h1 class="sr">Dashboard: 기술·산업·코인 사이클 위치와 주식맵</h1>
+<div class="head"><h1>Dashboard</h1><p>발표로 검증한 기술·산업·코인의 사이클 위치와 수익률입니다.</p><p class="asof" id="asof"></p></div>
 
 <div class="notes" id="notes" aria-live="polite"></div>
 <section class="tiles" aria-label="요약" id="tiles"></section>
 
-<div class="cols">
 <main>
 
-<section class="card" aria-label="사이클 현황판">
+<section class="card" aria-label="사이클 현황판" id="sec-status">
 <div class="card-head"><h2>사이클 현황판</h2><p class="muted">발표 뒤 검증한 위치입니다. 네모를 누르면 판독지와 지난 기록이 나옵니다.</p></div>
 <div id="status"></div>
 </section>
 
-<section class="card" aria-label="주식맵">
+<section class="card" aria-label="주식맵" id="sec-map">
 <div class="card-head"><h2>주식맵</h2>
 <div class="seg" role="group" aria-label="네모 색의 기준" id="colorby"><button type="button" class="btn sm" data-color="ret" aria-pressed="true">설정일부터</button><button type="button" class="btn sm" data-color="day" aria-pressed="false">전일 대비</button></div></div>
 <div id="map"></div>
@@ -61,8 +66,6 @@
 <div class="f"><button type="submit" class="btn main">등록하기</button><p class="err" id="e-op" aria-live="polite"></p><p class="h">누르면 깃허브 창이 열립니다. 거기서 초록색 버튼(Create)을 한 번 더 누르면 저장됩니다. 저장소에 초대된 계정으로 로그인했을 때만 저장됩니다.</p></div>
 </form>
 </aside>
-<button type="button" id="btn-panel" data-panel="open" aria-label="추가 창 펼치기" aria-controls="panel" aria-expanded="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3v12M3 9h12"></path></svg><span>추가</span></button>
-</div>
 
 <div id="backdrop"></div>
 <button type="button" class="btn main" id="btn-panel-fab" data-panel="open" aria-controls="panel" aria-expanded="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 3v12M3 9h12"></path></svg>추가</button>
@@ -84,5 +87,6 @@
 <script src="stock-chart.js"></script>
 <script src="board-data.js"></script>
 <script src="dashboard.js"></script>
+<script src="shell.js"></script>
 </body>
 </html>

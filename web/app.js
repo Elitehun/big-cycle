@@ -46,6 +46,7 @@
       if (saved.hidden) Object.keys(saved.hidden).forEach(function (id) { if (saved.hidden[id] && state.checked[id]) state.hidden[id] = true; });
       if (saved.chart === "sp500" && D.prices.sp500) state.chart = "sp500";
       if (saved.panelOpen === false) state.panelOpen = false;
+      if (typeof saved.panelPick === "boolean") state.panelPick = saved.panelPick;
       if (!(AI_CAT in state.open)) { state.open[AI_CAT] = true; state.open[AI_CAT + "/번 돈 대비 투자"] = true; }
       if (saved.boardAll) state.boardAll = true;
       if ([-1, 0, 1, "all"].indexOf(saved.boardWeek) >= 0) state.boardWeek = saved.boardWeek;
@@ -105,8 +106,14 @@
     $("src-line").textContent = "출처: 미국 연준 계열 통계(FRED), 로버트 실러 교수 공개 자료(실러 PER, S&P500 장기 가격" + (D.capeEst ? ". 실러 PER의 최근 값은 S&P500 변화로 추정" : "") + ")" + (HAS_AI ? ", 미국 증권거래위원회(SEC) 공시 자료(AI 투자 사이클)" : "") + (HAS_SECTOR ? ", CDS는 수동 입력." : ".");
   }
 
+  // 왼쪽 메뉴 아래 작은 칸: 화면을 내려도 경기침체 경보와 선행 종합 점수가 보인다
+  function renderMini() {
+    var a = D.alert, box = $("mini"), T = D.rules.threshold; box.hidden = a.score === null || a.score === undefined; if (box.hidden) return;
+    box.innerHTML = "<h3>경기침체 경보</h3><b" + (a.on ? ' class="accent"' : "") + ">" + (a.on === null ? "자료 없음" : a.on ? "켜짐" : "꺼짐") + "</b><span>선행 점수 " + fmt(a.score, 1) + '</span><div class="gauge warn" style="--cut:' + T + '%" aria-hidden="true"><i style="left:' + Math.max(2, Math.min(98, a.score)).toFixed(1) + '%"></i><em style="left:' + T + '%">경보 ' + T + '</em><em class="end" style="left:100%">100</em></div>';
+  }
+
   // ---------- 지표 목록 ----------
-  var chev = function (rot) { return '<svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#A9AFBA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(' + rot + ')"><path d="M3 5l4 4 4-4"></path></svg>'; };
+  var chev = function (rot) { return '<svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(' + rot + ')"><path d="M3 5l4 4 4-4"></path></svg>'; };
   // 자료의 실제 달을 사람이 읽는 말로 바꾼다
   function whenLabel(l) {
     if (!l || !l.month) return "";
@@ -348,7 +355,7 @@
     var picked = pickedInds();
     $("chips").innerHTML = picked.map(function (x) {
       var off = !!state.hidden[x.id];
-      return '<li' + (off ? ' class="off"' : "") + '><button type="button" class="go" data-go="' + esc(x.id) + '" title="오른쪽 목록에서 이 지표 보기">' + esc(x.name) + '</button><button type="button" class="eye" data-eye="' + esc(x.id) + '" aria-pressed="' + !off + '" aria-label="' + esc(x.name) + (off ? " 켜기" : " 끄기") + '" title="' + (off ? "꺼짐 · 눌러서 켜기" : "켜짐 · 눌러서 끄기") + '">' + EYE(off) + "</button></li>";
+      return '<li' + (off ? ' class="off"' : "") + '><button type="button" class="go" data-go="' + esc(x.id) + '" title="지표 목록에서 보기">' + esc(x.name) + '</button><button type="button" class="eye" data-eye="' + esc(x.id) + '" aria-pressed="' + !off + '" aria-label="' + esc(x.name) + (off ? " 켜기" : " 끄기") + '" title="' + (off ? "꺼짐 · 눌러서 켜기" : "켜짐 · 눌러서 끄기") + '">' + EYE(off) + "</button></li>";
     }).join("");
     $("sel-count").textContent = picked.length; $("sel-on").textContent = sel.length;
     kick();
@@ -367,21 +374,21 @@
 
     var s = '<svg viewBox="0 0 ' + Wd + " " + H + '" role="img" aria-label="' + (state.chart === "nasdaq" ? "나스닥 종합지수" : "S&P500") + ' 차트와 선택한 지표의 종합 점수. 회색 띠는 경기침체 구간입니다.">';
     s += '<defs><clipPath id="c1"><rect x="' + L + '" y="' + T + '" width="' + PW + '" height="' + H1 + '"></rect></clipPath><clipPath id="c2"><rect x="' + L + '" y="' + top2 + '" width="' + PW + '" height="' + H2 + '"></rect></clipPath></defs>';
-    s += '<rect x="' + L + '" y="' + T + '" width="' + PW + '" height="' + H1 + '" fill="#0A0B0D"></rect><rect x="' + L + '" y="' + top2 + '" width="' + PW + '" height="' + H2 + '" fill="#0A0B0D"></rect>';
+    s += '<rect x="' + L + '" y="' + T + '" width="' + PW + '" height="' + H1 + '" fill="var(--ground)"></rect><rect x="' + L + '" y="' + top2 + '" width="' + PW + '" height="' + H2 + '" fill="var(--ground)"></rect>';
     var bands = function (list, clip, y, h, fill, op) {
       var g = '<g clip-path="url(#' + clip + ')" fill="' + fill + '"' + (op ? ' opacity="' + op + '"' : "") + ">";
       list.forEach(function (r) { if (r[1] < i0 || r[0] > i1) return; var x0 = X(r[0]), w = Math.max(1.5, X(r[1] + 1) - x0); g += '<rect x="' + x0.toFixed(1) + '" y="' + y + '" width="' + w.toFixed(1) + '" height="' + h + '"></rect>'; });
       return g + "</g>";
     };
-    s += bands(D.recessions, "c1", T, H1, "#2A2E36") + bands(D.recessions, "c2", top2, H2, "#2A2E36");
+    s += bands(D.recessions, "c1", T, H1, "rgba(255, 255, 255, .13)") + bands(D.recessions, "c2", top2, H2, "rgba(255, 255, 255, .13)");
     logTicks(Math.exp(yv.l0), Math.exp(yv.l1)).forEach(function (v) {
       var y = Y1(v);
       if (y < T + 6 || y > T + H1 - 2) return;
-      s += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (L + PW) + '" y2="' + y.toFixed(1) + '" stroke="#23262D"></line><text x="' + (L - 8) + '" y="' + (y + 4).toFixed(1) + '" fill="#A9AFBA" font-size="12" text-anchor="end"' + mono + ">" + v.toLocaleString("ko-KR") + "</text>";
+      s += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (L + PW) + '" y2="' + y.toFixed(1) + '" stroke="var(--line)"></line><text x="' + (L - 8) + '" y="' + (y + 4).toFixed(1) + '" fill="var(--muted)" font-size="12" text-anchor="end"' + mono + ">" + v.toLocaleString("ko-KR") + "</text>";
     });
     [0, 50, 100].forEach(function (v) {
       var y = Y2(v).toFixed(1);
-      s += '<line x1="' + L + '" y1="' + y + '" x2="' + (L + PW) + '" y2="' + y + '" stroke="#23262D"></line><text x="' + (L - 8) + '" y="' + (Number(y) + 4) + '" fill="#A9AFBA" font-size="12" text-anchor="end"' + mono + ">" + v + "</text>";
+      s += '<line x1="' + L + '" y1="' + y + '" x2="' + (L + PW) + '" y2="' + y + '" stroke="var(--line)"></line><text x="' + (L - 8) + '" y="' + (Number(y) + 4) + '" fill="var(--muted)" font-size="12" text-anchor="end"' + mono + ">" + v + "</text>";
     });
     // 가로축 눈금: 보는 구간 길이에 맞춰 간격을 바꾼다
     var step = span > 360 ? 120 : span > 180 ? 60 : span > 84 ? 24 : span > 36 ? 12 : span > 18 ? 6 : span > 8 ? 3 : 1;
@@ -390,27 +397,27 @@
       var xt = X(m - base);
       if (xt < L + 14 || xt > L + PW - 14) continue;
       var lab = step >= 12 ? String(m / 12) : Math.floor(m / 12) + "-" + String((m % 12) + 1).padStart(2, "0");
-      s += '<line x1="' + xt.toFixed(1) + '" y1="' + (top2 + H2) + '" x2="' + xt.toFixed(1) + '" y2="' + (top2 + H2 + 5) + '" stroke="#3A3F49"></line><text x="' + xt.toFixed(1) + '" y="' + (H - 8) + '" fill="#A9AFBA" font-size="12" text-anchor="middle"' + mono + ">" + lab + "</text>";
+      s += '<line x1="' + xt.toFixed(1) + '" y1="' + (top2 + H2) + '" x2="' + xt.toFixed(1) + '" y2="' + (top2 + H2 + 5) + '" stroke="var(--line-strong)"></line><text x="' + xt.toFixed(1) + '" y="' + (H - 8) + '" fill="var(--muted)" font-size="12" text-anchor="middle"' + mono + ">" + lab + "</text>";
     }
     var path = function (arr, Y) {
       var d = "", pen = false;
       for (var k = i0; k <= i1; k++) { if (arr[k] === null || arr[k] === undefined) { pen = false; continue; } d += (pen ? "L" : "M") + X(k).toFixed(1) + " " + Y(arr[k]).toFixed(1); pen = true; }
       return d;
     };
-    s += '<path clip-path="url(#c1)" d="' + path(px, Y1) + '" fill="none" stroke="#F2F3F5" stroke-width="1.6" stroke-linejoin="round"></path>';
+    s += '<path clip-path="url(#c1)" d="' + path(px, Y1) + '" fill="none" stroke="var(--text)" stroke-width="1.6" stroke-linejoin="round"></path>';
     if (comp) {
       s += bands(eps, "c2", top2, H2, AMBER, "0.22");
       s += '<path clip-path="url(#c2)" d="' + path(comp.value, Y2) + '" fill="none" stroke="#8FC4FF" stroke-width="1.5" stroke-linejoin="round"></path>';
     } else {
-      s += '<text x="' + (L + PW / 2) + '" y="' + (top2 + H2 / 2 + 5) + '" fill="#A9AFBA" font-size="14" text-anchor="middle"' + sans + ">지표를 체크하면 종합 점수가 그려집니다</text>";
+      s += '<text x="' + (L + PW / 2) + '" y="' + (top2 + H2 / 2 + 5) + '" fill="var(--muted)" font-size="14" text-anchor="middle"' + sans + ">지표를 체크하면 종합 점수가 그려집니다</text>";
     }
     var yt = Y2(D.rules.threshold).toFixed(1);
     s += '<line x1="' + L + '" y1="' + yt + '" x2="' + (L + PW) + '" y2="' + yt + '" stroke="' + AMBER + '" stroke-width="1.2" stroke-dasharray="6 5"></line>';
-    s += '<text x="' + (L + 6) + '" y="' + (T + 16) + '" fill="#A9AFBA" font-size="12"' + sans + ">회색 띠 = 경기침체</text>";
-    s += '<text x="' + L + '" y="' + (top2 - 9) + '" fill="#A9AFBA" font-size="12"' + sans + ">종합 점수 · 노란 띠 = 경보 켜짐 · 점선 = 기준 " + D.rules.threshold + "</text>";
+    s += '<text x="' + (L + 6) + '" y="' + (T + 16) + '" fill="var(--muted)" font-size="12"' + sans + ">회색 띠 = 경기침체</text>";
+    s += '<text x="' + L + '" y="' + (top2 - 9) + '" fill="var(--muted)" font-size="12"' + sans + ">종합 점수 · 노란 띠 = 경보 켜짐 · 점선 = 기준 " + D.rules.threshold + "</text>";
     if (hoverIdx !== null && hoverIdx >= a && hoverIdx <= b) {
       var hx = X(hoverIdx).toFixed(1);
-      s += '<line x1="' + hx + '" y1="' + T + '" x2="' + hx + '" y2="' + (top2 + H2) + '" stroke="#F2F3F5" stroke-width="1" opacity="0.5"></line>';
+      s += '<line x1="' + hx + '" y1="' + T + '" x2="' + hx + '" y2="' + (top2 + H2) + '" stroke="var(--text)" stroke-width="1" opacity="0.5"></line>';
     }
     host.innerHTML = s + "</svg>";
     readout();
@@ -527,7 +534,7 @@
   // ---------- 선택한 조합의 과거 성적 ----------
   function renderRecord() {
     var sel = selectedInds(), grid = $("rec-grid"), intro = $("rec-intro");
-    if (!sel.length) { intro.textContent = "오른쪽에서 지표를 고르면 그 조합이 과거에 어땠는지를 이 자리에 보여줍니다."; grid.innerHTML = ""; return; }
+    if (!sel.length) { intro.textContent = "지표를 고르면 그 조합이 과거에 어땠는지를 이 자리에 보여줍니다."; grid.innerHTML = ""; return; }
     var c = E.composite(sel, N), sg = E.toSignal(c.value, D.rules.threshold, D.rules.minMonths);
     var r = E.recessionEval(sg, D.recessions, BT0, D.rules.window, LAST);
     var f = E.forward(D.prices[state.chart], 12), lastF = LAST;
@@ -558,7 +565,7 @@
       '</span> · 기준금리 <span class="mono">' + fmt(Q.rate[i], 2) + "%</span>" + (ph === null || ph === undefined ? "" : " (" + PH_NAME[String(ph)] + ")") +
       (D.fiscal && D.fiscal.series[i] !== null && D.fiscal.series[i] !== undefined ? ' · 재정적자/GDP <span class="mono">' + fmt(D.fiscal.series[i], 1) + "%</span>" : "");
     ["qrate-mark", "qfis-mark"].forEach(function (id) { var mk = document.getElementById(id); if (mk && mk.dataset.x0) { var x = Number(mk.dataset.x0) + (i - Number(mk.dataset.i0)) * Number(mk.dataset.dx); mk.setAttribute("x1", x); mk.setAttribute("x2", x); } });
-    Array.prototype.forEach.call(document.querySelectorAll("#quad circle[data-dot]"), function (c) { c.setAttribute("stroke", Number(c.getAttribute("data-dot")) === i ? "#F2F3F5" : "none"); });
+    Array.prototype.forEach.call(document.querySelectorAll("#quad circle[data-dot]"), function (c) { c.setAttribute("stroke", Number(c.getAttribute("data-dot")) === i ? "var(--text)" : "none"); });
   }
   // 재생 조작: 버튼을 누르면 기간의 처음부터 한 달씩 길이 그려진다. 막대를 끌면 원하는 달로 간다.
   var qCur = null, qTimer = null;
@@ -595,23 +602,23 @@
     var L = small ? 34 : 46, R = 14, T = 12, B = small ? 34 : 40, pw = W - L - R, ph = H - T - B;
     var X = function (v) { return L + v / 100 * pw; }, Y = function (v) { return T + (100 - v) / 100 * ph; };
     var s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="경기와 유동성 점수로 본 사이클 위치. 최근 ' + span + '개월의 이동 경로.">';
-    s += '<rect x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '" fill="#0A0B0D" stroke="#23262D"></rect>';
-    s += '<line x1="' + X(Q.cut) + '" y1="' + T + '" x2="' + X(Q.cut) + '" y2="' + (T + ph) + '" stroke="#3A3F49"></line><line x1="' + L + '" y1="' + Y(Q.cut) + '" x2="' + (L + pw) + '" y2="' + Y(Q.cut) + '" stroke="#3A3F49"></line>';
-    var fs = small ? 12 : 14, lab = function (x, y, anchor, t1, t2) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="' + fs + '" font-weight="700" fill="#A9AFBA">' + t1 + '</text><text x="' + x + '" y="' + (y + fs + 3) + '" text-anchor="' + anchor + '" font-size="' + (fs - 2) + '" fill="#6F7682">' + t2 + "</text>"; };
+    s += '<rect x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '" fill="var(--ground)" stroke="var(--line)"></rect>';
+    s += '<line x1="' + X(Q.cut) + '" y1="' + T + '" x2="' + X(Q.cut) + '" y2="' + (T + ph) + '" stroke="var(--line-strong)"></line><line x1="' + L + '" y1="' + Y(Q.cut) + '" x2="' + (L + pw) + '" y2="' + Y(Q.cut) + '" stroke="var(--line-strong)"></line>';
+    var fs = small ? 12 : 14, lab = function (x, y, anchor, t1, t2) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="' + fs + '" font-weight="700" fill="var(--muted)">' + t1 + '</text><text x="' + x + '" y="' + (y + fs + 3) + '" text-anchor="' + anchor + '" font-size="' + (fs - 2) + '" fill="var(--muted)">' + t2 + "</text>"; };
     s += lab(L + 10, T + fs + 6, "start", "금융장세", "경기 나쁨 · 돈 풍부") + lab(L + pw - 10, T + fs + 6, "end", "실적장세", "경기 좋음 · 돈 풍부") +
       lab(L + 10, T + ph - fs - 8, "start", "역실적장세", "경기 나쁨 · 돈 긴축") + lab(L + pw - 10, T + ph - fs - 8, "end", "역금융장세", "경기 좋음 · 돈 긴축");
     [0, 25, 50, 75, 100].forEach(function (v) {
-      s += '<text x="' + X(v) + '" y="' + (T + ph + 16) + '" text-anchor="middle" font-size="11" fill="#A9AFBA" font-family="IBM Plex Mono, monospace">' + v + '</text><text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="11" fill="#A9AFBA" font-family="IBM Plex Mono, monospace">' + v + "</text>";
+      s += '<text x="' + X(v) + '" y="' + (T + ph + 16) + '" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">' + v + '</text><text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">' + v + "</text>";
     });
-    s += '<text x="' + (L + pw) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="#A9AFBA">경기 점수 →</text><text x="' + L + '" y="' + (H - 4) + '" font-size="11" fill="#A9AFBA">세로: 유동성 점수</text>';
+    s += '<text x="' + (L + pw) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">경기 점수 →</text><text x="' + L + '" y="' + (H - 4) + '" font-size="11" fill="var(--muted)">세로: 유동성 점수</text>';
     var n = idx.length, op = function (k) { return n < 2 ? 1 : 0.18 + 0.82 * Math.pow(k / (n - 1), 1.6); }, col = function (i) { var p = Q.phase[i]; return PH_COLOR[String(p === null || p === undefined ? 0 : p)]; };
     for (var k = 1; k < n; k++) { var a = idx[k - 1], b = idx[k];
       s += '<line x1="' + X(Q.econ[a]).toFixed(1) + '" y1="' + Y(Q.liq[a]).toFixed(1) + '" x2="' + X(Q.econ[b]).toFixed(1) + '" y2="' + Y(Q.liq[b]).toFixed(1) + '" stroke="' + col(b) + '" stroke-width="' + (small ? 1.6 : 2) + '" stroke-linecap="round" opacity="' + op(k).toFixed(2) + '"></line>'; }
     for (k = 0; k < n; k++) { var i2 = idx[k], cx = X(Q.econ[i2]).toFixed(1), cy = Y(Q.liq[i2]).toFixed(1), isNow = i2 === cur, jan = monthStr(i2).slice(5) === "01";
-      s += '<circle data-dot="' + i2 + '" cx="' + cx + '" cy="' + cy + '" r="' + (isNow ? 7 : jan ? 4 : 2.5) + '" fill="' + col(i2) + '" opacity="' + (isNow ? 1 : op(k).toFixed(2)) + '" stroke="' + (isNow ? "#F2F3F5" : "none") + '" stroke-width="2"></circle>';
-      if (jan && !isNow) s += '<text x="' + cx + '" y="' + (Number(cy) - 8) + '" text-anchor="middle" font-size="11" fill="#D5D8DE" opacity="' + Math.max(0.55, op(k)).toFixed(2) + '" font-family="IBM Plex Mono, monospace">' + monthStr(i2).slice(0, 4) + "</text>"; }
+      s += '<circle data-dot="' + i2 + '" cx="' + cx + '" cy="' + cy + '" r="' + (isNow ? 7 : jan ? 4 : 2.5) + '" fill="' + col(i2) + '" opacity="' + (isNow ? 1 : op(k).toFixed(2)) + '" stroke="' + (isNow ? "var(--text)" : "none") + '" stroke-width="2"></circle>';
+      if (jan && !isNow) s += '<text x="' + cx + '" y="' + (Number(cy) - 8) + '" text-anchor="middle" font-size="11" fill="var(--text-2)" opacity="' + Math.max(0.55, op(k)).toFixed(2) + '" font-family="IBM Plex Mono, monospace">' + monthStr(i2).slice(0, 4) + "</text>"; }
     var nx = X(Q.econ[cur]), ny = Y(Q.liq[cur]);
-    s += '<text x="' + (nx > L + pw - 50 ? nx - 12 : nx + 12) + '" y="' + (ny + 4) + '" text-anchor="' + (nx > L + pw - 50 ? "end" : "start") + '" font-size="13" font-weight="700" fill="#F2F3F5">' + (cur === end ? "지금" : monthStr(cur).replace("-", ".")) + '</text>';
+    s += '<text x="' + (nx > L + pw - 50 ? nx - 12 : nx + 12) + '" y="' + (ny + 4) + '" text-anchor="' + (nx > L + pw - 50 ? "end" : "start") + '" font-size="13" font-weight="700" fill="var(--text)">' + (cur === end ? "지금" : monthStr(cur).replace("-", ".")) + '</text>';
     for (k = 0; k < n; k++) s += '<circle data-hit="' + idx[k] + '" cx="' + X(Q.econ[idx[k]]).toFixed(1) + '" cy="' + Y(Q.liq[idx[k]]).toFixed(1) + '" r="9" fill="transparent"></circle>';
     host.innerHTML = s + "</svg>";
 
@@ -621,10 +628,10 @@
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals); if (hi - lo < 0.5) { hi += 0.25; lo -= 0.25; } var pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
     var dx = end > i0 ? pw / (end - i0) : 0, RX = function (i) { return L + (i - i0) * dx; }, RY = function (v) { return rT + (hi - v) / (hi - lo) * (RH - rT - rB); };
     var r = '<svg viewBox="0 0 ' + W + " " + RH + '" role="img" aria-label="같은 기간의 기준금리">';
-    [hi - pad, lo + pad].forEach(function (v) { r += '<line x1="' + L + '" y1="' + RY(v) + '" x2="' + (L + pw) + '" y2="' + RY(v) + '" stroke="#1B1E24"></line><text x="' + (L - 6) + '" y="' + (RY(v) + 4) + '" text-anchor="end" font-size="11" fill="#A9AFBA" font-family="IBM Plex Mono, monospace">' + fmt(v, 2) + "</text>"; });
-    for (i = i0; i <= end; i++) if (monthStr(i).slice(5) === "01") r += '<line x1="' + RX(i) + '" y1="' + rT + '" x2="' + RX(i) + '" y2="' + (RH - rB) + '" stroke="#1B1E24"></line><text x="' + RX(i) + '" y="' + (RH - 6) + '" text-anchor="middle" font-size="11" fill="#A9AFBA" font-family="IBM Plex Mono, monospace">' + monthStr(i).slice(0, 4) + "</text>";
+    [hi - pad, lo + pad].forEach(function (v) { r += '<line x1="' + L + '" y1="' + RY(v) + '" x2="' + (L + pw) + '" y2="' + RY(v) + '" stroke="var(--line)"></line><text x="' + (L - 6) + '" y="' + (RY(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">' + fmt(v, 2) + "</text>"; });
+    for (i = i0; i <= end; i++) if (monthStr(i).slice(5) === "01") r += '<line x1="' + RX(i) + '" y1="' + rT + '" x2="' + RX(i) + '" y2="' + (RH - rB) + '" stroke="var(--line)"></line><text x="' + RX(i) + '" y="' + (RH - 6) + '" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">' + monthStr(i).slice(0, 4) + "</text>";
     for (i = i0 + 1; i <= end; i++) if (Q.rate[i] !== null && Q.rate[i - 1] !== null) r += '<line x1="' + RX(i - 1).toFixed(1) + '" y1="' + RY(Q.rate[i - 1]).toFixed(1) + '" x2="' + RX(i).toFixed(1) + '" y2="' + RY(Q.rate[i]).toFixed(1) + '" stroke="' + col(i) + '" stroke-width="2.2" stroke-linecap="round"></line>';
-    r += '<line id="qrate-mark" data-x0="' + L + '" data-i0="' + i0 + '" data-dx="' + dx + '" x1="' + RX(cur) + '" x2="' + RX(cur) + '" y1="' + rT + '" y2="' + (RH - rB) + '" stroke="#F2F3F5" stroke-dasharray="3 3" opacity="0.7"></line>';
+    r += '<line id="qrate-mark" data-x0="' + L + '" data-i0="' + i0 + '" data-dx="' + dx + '" x1="' + RX(cur) + '" x2="' + RX(cur) + '" y1="' + rT + '" y2="' + (RH - rB) + '" stroke="var(--text)" stroke-dasharray="3 3" opacity="0.7"></line>';
     rh.innerHTML = r + "</svg>";
     $("quad-rate-sub").textContent = "실효 연방기금금리 월평균(%) · " + Q.lookback + "개월 전보다 " + fmt(Q.step, 2) + "%p 이상 오르면 인상기, 내리면 인하기";
     // 재정적자/GDP 띠: 같은 기간. 점선은 기준(1.5%)
@@ -636,11 +643,11 @@
         var flo = Math.min(Math.min.apply(null, fv), F.cut), fhi = Math.max(Math.max.apply(null, fv), F.cut); if (fhi - flo < 1) { fhi += 0.5; flo -= 0.5; } var fp = (fhi - flo) * 0.14; flo -= fp; fhi += fp;
         var FY = function (v) { return rT + (fhi - v) / (fhi - flo) * (RH - rT - rB); };
         var f = '<svg viewBox="0 0 ' + W + " " + RH + '" role="img" aria-label="같은 기간의 정부 재정적자 대 GDP 비율">';
-        [fhi - fp, flo + fp].forEach(function (v) { f += '<line x1="' + L + '" y1="' + FY(v) + '" x2="' + (L + pw) + '" y2="' + FY(v) + '" stroke="#1B1E24"></line><text x="' + (L - 6) + '" y="' + (FY(v) + 4) + '" text-anchor="end" font-size="11" fill="#A9AFBA" font-family="IBM Plex Mono, monospace">' + fmt(v, 1) + "</text>"; });
-        for (i = i0; i <= end; i++) if (monthStr(i).slice(5) === "01") f += '<line x1="' + RX(i) + '" y1="' + rT + '" x2="' + RX(i) + '" y2="' + (RH - rB) + '" stroke="#1B1E24"></line><text x="' + RX(i) + '" y="' + (RH - 6) + '" text-anchor="middle" font-size="11" fill="#A9AFBA" font-family="IBM Plex Mono, monospace">' + monthStr(i).slice(0, 4) + "</text>";
+        [fhi - fp, flo + fp].forEach(function (v) { f += '<line x1="' + L + '" y1="' + FY(v) + '" x2="' + (L + pw) + '" y2="' + FY(v) + '" stroke="var(--line)"></line><text x="' + (L - 6) + '" y="' + (FY(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">' + fmt(v, 1) + "</text>"; });
+        for (i = i0; i <= end; i++) if (monthStr(i).slice(5) === "01") f += '<line x1="' + RX(i) + '" y1="' + rT + '" x2="' + RX(i) + '" y2="' + (RH - rB) + '" stroke="var(--line)"></line><text x="' + RX(i) + '" y="' + (RH - 6) + '" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">' + monthStr(i).slice(0, 4) + "</text>";
         f += '<line x1="' + L + '" y1="' + FY(F.cut) + '" x2="' + (L + pw) + '" y2="' + FY(F.cut) + '" stroke="' + AMBER + '" stroke-dasharray="5 4" opacity="0.8"></line><text x="' + (L + pw - 4) + '" y="' + (FY(F.cut) - 5) + '" text-anchor="end" font-size="11" fill="' + AMBER + '">기준 ' + fmt(F.cut, 1) + "%</text>";
-        for (i = i0 + 1; i <= end; i++) { var fa = F.series[i - 1], fb = F.series[i]; if (fa !== null && fb !== null && fa !== undefined && fb !== undefined) f += '<line x1="' + RX(i - 1).toFixed(1) + '" y1="' + FY(fa).toFixed(1) + '" x2="' + RX(i).toFixed(1) + '" y2="' + FY(fb).toFixed(1) + '" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round"></line>'; }
-        f += '<line id="qfis-mark" data-x0="' + L + '" data-i0="' + i0 + '" data-dx="' + dx + '" x1="' + RX(cur) + '" x2="' + RX(cur) + '" y1="' + rT + '" y2="' + (RH - rB) + '" stroke="#F2F3F5" stroke-dasharray="3 3" opacity="0.7"></line>';
+        for (i = i0 + 1; i <= end; i++) { var fa = F.series[i - 1], fb = F.series[i]; if (fa !== null && fb !== null && fa !== undefined && fb !== undefined) f += '<line x1="' + RX(i - 1).toFixed(1) + '" y1="' + FY(fa).toFixed(1) + '" x2="' + RX(i).toFixed(1) + '" y2="' + FY(fb).toFixed(1) + '" stroke="var(--text)" stroke-width="2.2" stroke-linecap="round"></line>'; }
+        f += '<line id="qfis-mark" data-x0="' + L + '" data-i0="' + i0 + '" data-dx="' + dx + '" x1="' + RX(cur) + '" x2="' + RX(cur) + '" y1="' + rT + '" y2="' + (RH - rB) + '" stroke="var(--text)" stroke-dasharray="3 3" opacity="0.7"></line>';
         fh.innerHTML = f + "</svg>";
         $("quad-fis-sub").textContent = "최근 12개월 재정적자 합계 ÷ GDP(%) · 클수록 정부가 돈을 많이 풂 · 그 달에 발표돼 있던 값 기준";
       }
@@ -685,7 +692,7 @@
   $("quad-seek").addEventListener("input", function () { quadStop(false); var v = Number(this.value); qCur = Q && Q.now && v >= Q.now.index ? null : v; renderQuad(); });
   if (Q && Q.now) { if (window.ResizeObserver) new ResizeObserver(function () { renderQuad(); }).observe($("quad-card")); else window.addEventListener("resize", renderQuad); }
 
-  function renderAll() { renderBoard(); renderTiles(); renderNews(); renderList(); renderChart(); renderRecord(); renderQuad(); renderQuadRecord(); }
+  function renderAll() { renderBoard(); renderTiles(); renderMini(); renderNews(); renderList(); renderChart(); renderRecord(); renderQuad(); renderQuadRecord(); }
 
   // ---------- 이벤트 ----------
   $("list").addEventListener("click", function (ev) {
@@ -727,20 +734,22 @@
   $("btn-clear").addEventListener("click", function () { state.checked = {}; state.hidden = {}; save(); renderList(); renderChart(); renderRecord(); });
 
   // ---------- 지표 패널 열고 닫기 ----------
-  // 넓은 화면: 옆에 붙은 패널이 접히고 펴진다. 좁은 화면: 오른쪽에서 밀려 나오는 서랍이 된다.
-  var narrow = window.matchMedia ? window.matchMedia("(max-width: 1080px)") : { matches: false };
-  var panelOpen = narrow.matches ? false : state.panelOpen !== false;
-  function setPanel(open, focus) {
+  // 넓은 화면: 본문 옆에 나란히 놓인 창이 접히고 펴진다. 좁은 화면: 오른쪽에서 밀려 나온다(폭 기준은 economic.css 와 같다).
+  // 직접 여닫은 적이 없으면, 차트가 좁아지지 않을 만큼 넓은 화면에서만 펼친 채로 시작한다.
+  var narrow = window.matchMedia ? window.matchMedia("(max-width: 1339px)") : { matches: false };
+  var wideOpen = function () { return state.panelPick !== undefined ? state.panelPick : state.panelOpen !== false && window.innerWidth >= 1560; };
+  var panelOpen = narrow.matches ? false : wideOpen();
+  function setPanel(open, focus, picked) {
     panelOpen = open;
     document.body.classList.toggle("panel-closed", !open);
     Array.prototype.forEach.call(document.querySelectorAll("[data-panel-toggle]"), function (b) { b.setAttribute("aria-expanded", String(open)); });
-    if (!narrow.matches) { state.panelOpen = open; save(); }
-    if (focus) { if (open) $("btn-panel-close").focus(); else (narrow.matches ? $("btn-panel-fab") : $("btn-panel")).focus(); }
+    if (!narrow.matches && picked) { state.panelPick = open; save(); }
+    if (focus) { if (open) $("btn-panel-close").focus(); else ($("btn-panel").getClientRects().length ? $("btn-panel") : $("btn-panel-fab")).focus(); }
   }
-  Array.prototype.forEach.call(document.querySelectorAll("[data-panel-toggle]"), function (b) { b.addEventListener("click", function () { setPanel(!panelOpen, narrow.matches); }); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-panel-toggle]"), function (b) { b.addEventListener("click", function () { setPanel(!panelOpen, narrow.matches, true); }); });
   $("backdrop").addEventListener("click", function () { setPanel(false, true); });
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && panelOpen && narrow.matches) setPanel(false, true); });
-  if (narrow.addEventListener) narrow.addEventListener("change", function () { setPanel(narrow.matches ? false : state.panelOpen !== false, false); });
+  if (narrow.addEventListener) narrow.addEventListener("change", function () { setPanel(narrow.matches ? false : wideOpen(), false); });
   setPanel(panelOpen, false);
 
   // 자료 생성 시각은 보는 사람의 시간대로 바꿔서 보여 준다(자료에는 세계 표준시로 적혀 있다)
