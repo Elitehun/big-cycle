@@ -15,6 +15,21 @@
     }
    ],
    "end": null
+  },
+  {
+   "id": "smyebd3ka-xosr2",
+   "kind": "코인",
+   "type": null,
+   "name": "비트코인",
+   "history": [
+    {
+     "date": "2026-12-10",
+     "stage": "회복",
+     "dir": "stay",
+     "memo": "반감기, MRVR 기준으로 바닥을 찍었다는 전제"
+    }
+   ],
+   "end": null
   }
  ],
  "holdings": [
@@ -24,6 +39,14 @@
    "ticker": "RBLX",
    "weight": 3,
    "date": "2026-12-29",
+   "end": null
+  },
+  {
+   "id": "hmyebd3ka-xosr2-BTC-USD",
+   "subject": "smyebd3ka-xosr2",
+   "ticker": "BTC-USD",
+   "weight": 3,
+   "date": "2026-12-10",
    "end": null
   }
  ],
@@ -46,6 +69,13 @@
    "id": "rmy8s8l3h-clean",
    "op": "remove-subject",
    "at": "2026-12-29T14:09:30Z",
+   "ok": true,
+   "notes": []
+  },
+  {
+   "id": "rmyebd3ka-xosr2",
+   "op": "add",
+   "at": "2027-01-02T11:03:45Z",
    "ok": true,
    "notes": []
   }
