@@ -9,11 +9,12 @@
   var today = function () { return isoOf(new Date()); };
   var md = function (s) { return s ? Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)) : ""; };
   var none = function (v) { return v === null || v === undefined; };
-  var pct = function (v, d) { return none(v) ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(d === undefined ? 1 : d) + "%"; };
+  // 반올림해서 0이면 부호를 붙이지 않는다. 색(tone)도 같은 기준이라 글자와 색이 어긋나지 않는다: 오르면 빨강, 내리면 파랑, 0이면 색 없음
+  var pct = function (v, d) { if (none(v)) return "—"; var t = Math.abs(v * 100).toFixed(d === undefined ? 1 : d); return (Number(t) === 0 ? "" : v > 0 ? "+" : "−") + t + "%"; };
   // 1달러가 안 되는 코인은 소수 자리를 늘려 적는다
   var money = function (v) { if (none(v)) return "—"; var d = v >= 1 || v <= 0 ? 2 : v >= 0.01 ? 4 : 8; return "$" + v.toLocaleString("en-US", { minimumFractionDigits: Math.min(d, 4), maximumFractionDigits: d }); };
   var eok = function (v) { var a = Math.abs(v) / 1e8; return (v < 0 ? "−" : "+") + (a >= 10 ? Math.round(a).toLocaleString("ko-KR") : a.toFixed(1)) + "억 달러"; };
-  var tone = function (v) { return none(v) || Math.abs(v) < 0.0005 ? "" : v > 0 ? " up" : " down"; };
+  var tone = function (v, d) { return none(v) || Number(Math.abs(v * 100).toFixed(d === undefined ? 1 : d)) === 0 ? "" : v > 0 ? " up" : " down"; };
   var FULL = { ret: 0.2, day: 0.03 };   // 색이 가장 진해지는 수익률
 
   // ---------- 이 브라우저에만 기억하는 것: 색 기준, 봉·선, 아직 반영되지 않은 입력 ----------
@@ -166,7 +167,7 @@
     var h = C.byId(board.holdings, el.getAttribute("data-hold")), t = $("tip"); if (!h) return;
     var m = met(h), s = subjectOf(h), row = function (k, v, c) { return "<dt>" + k + '</dt><dd class="' + (c || "") + '">' + v + "</dd>"; };
     t.innerHTML = "<h4>" + esc(C.short(h.ticker)) + (nameOf(h.ticker) ? " " + esc(nameOf(h.ticker)) : "") + "</h4><p>" + esc(s.kind + " " + s.name + ", " + where(s)) + "</p><dl>" +
-      (m.status === "ok" ? row("설정일부터", pct(m.ret), tone(m.ret)) + row("전일 대비", pct(m.day), tone(m.day)) + row("설정일 종가 " + md(m.base.d), money(m.base.c)) + row("최근 종가 " + md(m.last.d), money(m.last.c)) + row("같은 기간 S&amp;P500", pct(m.bench)) : row("설정일", md(h.date)) + row("종가", m.status === "missing" ? "찾지 못함" : "대기 중")) + row("비중", C.WEIGHTS[h.weight - 1]) + "</dl>";
+      (m.status === "ok" ? row("설정일부터", pct(m.ret), tone(m.ret)) + row("전일 대비", pct(m.day), tone(m.day)) + row("설정일 종가 " + md(m.base.d), money(m.base.c)) + row("최근 종가 " + md(m.last.d), money(m.last.c)) + row("같은 기간 S&amp;P500", pct(m.bench), tone(m.bench)) : row("설정일", md(h.date)) + row("종가", m.status === "missing" ? "찾지 못함" : "대기 중")) + row("비중", C.WEIGHTS[h.weight - 1]) + "</dl>";
     t.hidden = false;
     var r = t.getBoundingClientRect();
     t.style.left = Math.max(8, Math.min(window.innerWidth - r.width - 8, x + 16)) + "px"; t.style.top = (y + 18 + r.height > window.innerHeight ? Math.max(8, y - r.height - 14) : y + 18) + "px";
@@ -192,9 +193,9 @@
       ["비중", 0, function (h) { return "<td>" + C.WEIGHTS[h.weight - 1] + (mark[h.id] ? '<span class="s tagw">반영 대기</span>' : "") + "</td>"; }],
       ["설정일 종가", 1, function (h, m) { return num(m.base ? at(m.base) : '<span class="s">' + (m.status === "missing" ? "가격 없음" : "종가 대기") + "</span>"); }],
       ["최근 종가", 1, function (h, m) { return num(at(m.end || m.last)); }],
-      ["전일 대비", 1, function (h, m) { return num(h.end ? "—" : pct(m.day, 2), tone(h.end ? null : m.day)); }],
-      ["수익률", 1, function (h, m) { return num(pct(m.ret, 2), tone(m.ret)); }],
-      ["같은 기간 S&amp;P500", 1, function (h, m) { return num(pct(m.bench, 2)); }]
+      ["전일 대비", 1, function (h, m) { return num(h.end ? "—" : pct(m.day, 2), tone(h.end ? null : m.day, 2)); }],
+      ["수익률", 1, function (h, m) { return num(pct(m.ret, 2), tone(m.ret, 2)); }],
+      ["같은 기간 S&amp;P500", 1, function (h, m) { return num(pct(m.bench, 2), tone(m.bench, 2)); }]
     ];
     if (wasTight) cols = [0, 6, 5, 1, 2, 3, 4, 7].map(function (i) { return cols[i]; });
     $("table").innerHTML = "<thead><tr>" + cols.map(function (c) { return '<th scope="col"' + (c[1] ? ' class="num"' : "") + ">" + c[0] + "</th>"; }).join("") + "</tr></thead><tbody>" + all.map(function (h) {
@@ -249,7 +250,7 @@
     var fact = function (k, v, c, sm) { return "<div><dt>" + k + '</dt><dd class="' + (c || "") + '">' + v + (sm ? " <small>" + sm + "</small>" : "") + "</dd></div>"; };
     var seg = function (attr, list, on) { return list.map(function (x) { return '<button type="button" class="btn sm" ' + attr + '="' + x[0] + '" aria-pressed="' + (x[0] === on) + '">' + x[1] + "</button>"; }).join(""); };
     dc.innerHTML = '<div class="dh"><div><h2 id="c-title">' + esc(C.short(h.ticker)) + (nm ? " <small>" + esc(nm) + "</small>" : "") + "</h2><p>" + (s ? esc(s.kind + " " + s.name) + ": " + esc(where(s)) : "") + (h.end ? " (" + md(h.end) + "에 뺌)" : "") + "</p></div>" + X + "</div>" +
-      '<dl class="facts" style="margin:0">' + fact("설정일부터", pct(m.ret, 2), tone(m.ret)) + fact("설정일 종가", m.base ? money(m.base.c) : "대기 중", "", m.base ? md(m.base.d) + (m.base.d !== h.date ? " (" + md(h.date) + " 휴장)" : "") : md(h.date) + " 설정") + (m.end ? fact("뺀 날 종가", money(m.end.c), "", md(m.end.d)) : fact("최근 종가", m.last ? money(m.last.c) : "—", "", m.last ? md(m.last.d) : "") + fact("전일 대비", pct(m.day, 2), tone(m.day))) + fact("같은 기간 S&amp;P500", pct(m.bench, 2)) + "</dl>" +
+      '<dl class="facts" style="margin:0">' + fact("설정일부터", pct(m.ret, 2), tone(m.ret, 2)) + fact("설정일 종가", m.base ? money(m.base.c) : "대기 중", "", m.base ? md(m.base.d) + (m.base.d !== h.date ? " (" + md(h.date) + " 휴장)" : "") : md(h.date) + " 설정") + (m.end ? fact("뺀 날 종가", money(m.end.c), "", md(m.end.d)) : fact("최근 종가", m.last ? money(m.last.c) : "—", "", m.last ? md(m.last.d) : "") + fact("전일 대비", pct(m.day, 2), tone(m.day, 2))) + fact("같은 기간 S&amp;P500", pct(m.bench, 2), tone(m.bench, 2)) + "</dl>" +
       '<div class="bar"><div class="seg" role="group" aria-label="보는 기간">' + seg("data-range", [["set", "설정일부터"], ["3m", "3개월"], ["6m", "6개월"], ["1y", "1년"], ["all", "전체"]], "") + '</div><div class="seg" role="group" aria-label="차트 모양">' + seg("data-mode", [["candle", "봉"], ["line", "선"]], ST.mode) + "</div></div>" +
       '<p id="cread"></p><div id="cchart"><p class="muted" style="padding:60px 16px;text-align:center">차트를 불러오는 중입니다.</p></div><p class="hint" id="chint"></p>' +
       '<div class="acts">' + (wait ? '<p class="tagw">반영 대기 중이라 아직 바꿀 수 없습니다.</p>' : h.end ? '<button type="button" class="btn sm" data-ask="past">기록 지우기</button>' : '<div class="seg" role="group" aria-label="비중 바꾸기"><span>비중</span>' + seg("data-weight", C.WEIGHTS.map(function (w, i) { return [String(i + 1), w]; }), String(h.weight)) + '</div><button type="button" class="btn sm" data-ask="hold">맵에서 빼기</button>') +

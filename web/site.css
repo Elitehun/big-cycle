@@ -8,7 +8,7 @@
   --solid: #101820;                     /* 뒤가 비치면 안 되는 붙박이 칸 */
   --pop: rgba(18, 25, 32, .985);         /* 떠 있는 설명과 목록 */
   --line: rgba(255, 255, 255, .085); --line-strong: rgba(255, 255, 255, .17); --line-soft: rgba(255, 255, 255, .05);
-  --text: #F3F6F8; --text-2: #D5DCE1; --muted: #AAB5BE; --accent: #F5B841; --link: #A9D2F5; --up: #FF9A94; --down: #9FC0FA;
+  --text: #F3F6F8; --text-2: #D5DCE1; --muted: #AAB5BE; --accent: #F5B841; --link: #A9D2F5; --up: #FF8A82; --down: #8CB8FF;
   --ink: #0B1117;                       /* 밝은 단추 위의 글자 */
   --head: #F3F6F8; --head-2: #F0F4F6; --foot: #C9D2D8;   /* 그림 위에 바로 놓이는 글자 */
   --sheen: inset 0 1px 0 rgba(255, 255, 255, .1), 0 18px 44px rgba(2, 5, 8, .3);
@@ -17,7 +17,7 @@
 }
 :root.mist {
   --sky: #8093A0; --panel: rgba(17, 25, 32, .66); --ground: rgba(8, 13, 18, .44); --solid: #1F2B34;
-  --line: rgba(255, 255, 255, .12); --line-strong: rgba(255, 255, 255, .24); --muted: #C8D1D7; --link: #C9E4FB; --up: #FFB4AE; --down: #B4CEFC;
+  --line: rgba(255, 255, 255, .12); --line-strong: rgba(255, 255, 255, .24); --muted: #C8D1D7; --link: #C9E4FB; --up: #FFAAA2; --down: #A0C4FF;
   --head: #0D1820; --head-2: #1B2B36; --foot: #F3F6F8;
   --sheen: inset 0 1px 0 rgba(255, 255, 255, .16), 0 18px 44px rgba(20, 32, 40, .26);
 }

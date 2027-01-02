@@ -56,9 +56,10 @@
   T.UP = "#C23B3B"; T.DOWN = "#2F66C4"; T.FLAT = "#2A2E36";
   var U = lab(T.UP), D = lab(T.DOWN), F = lab(T.FLAT);
   // v: 수익률(0.12 = 12%), full: 색이 가장 진해지는 수익률
+  // 조금만 움직여도 빨강·파랑이 분명하게 보이도록 절반 넘는 진하기(0.55)에서 시작한다. 화면에 0.0%로 적히는 값만 회색이다
   T.color = function (v, full) {
-    if (v === null || v === undefined) return T.FLAT;
-    var t = Math.max(-1, Math.min(1, v / full)), p = t < 0 ? D : U, k = Math.pow(Math.abs(t), 0.75);
+    if (v === null || v === undefined || Number(Math.abs(v * 100).toFixed(1)) === 0) return T.FLAT;
+    var t = Math.min(1, Math.abs(v) / full), p = v < 0 ? D : U, k = 0.55 + 0.45 * Math.pow(t, 0.75);
     return rgb([0, 1, 2].map(function (i) { return F[i] + (p[i] - F[i]) * k; }));
   };
   root.BCTreemap = T;

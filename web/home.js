@@ -4,7 +4,7 @@
   var C = window.BCBoard, TM = window.BCTreemap, B = window.BC_BOARD || null;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var pct = function (v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(1) + "%"; };
+  var pct = function (v) { var t = Math.abs(v * 100).toFixed(1); return (Number(t) === 0 ? "" : v > 0 ? "+" : "−") + t + "%"; };
   var none = function (id, t) { $(id).innerHTML = '<p class="none">' + t + "</p>"; };
 
   // 경기 × 유동성 사분면: 지난 24개월의 길과 지금 위치
@@ -34,7 +34,7 @@
     var e = B && B.econ, b = B ? B.board : C.emptyBoard(), hs = b.holdings.filter(function (h) { return !h.end; }), ss = b.subjects.filter(function (s) { return !s.end; });
     $("now-econ").innerHTML = e ? "<b>" + esc(e.name) + "</b>, 경기침체 경보 " + (e.alarm === null ? "자료 없음" : e.alarm ? '<b class="accent">켜짐</b>' : "꺼짐") + (B.sample ? ' <span class="accent">(예시)</span>' : "") : "";
     var s = 0, w = 0; hs.forEach(function (h) { var m = B.metrics[h.id]; if (m && m.status === "ok") { s += m.ret * h.weight; w += h.weight; } });
-    $("now-dash").innerHTML = ss.length ? C.KINDS.map(function (k) { return [k, ss.filter(function (x) { return x.kind === k; }).length]; }).filter(function (x) { return x[1]; }).map(function (x) { return x.join(" "); }).join(", ") + ", ETF·종목 " + hs.length + "개" + (w ? ", 평균 <b>" + pct(s / w) + "</b>" : "") + (B.sample ? ' <span class="accent">(예시)</span>' : "") : "첫 발표를 등록하면 여기에 나타납니다";
+    $("now-dash").innerHTML = ss.length ? C.KINDS.map(function (k) { return [k, ss.filter(function (x) { return x.kind === k; }).length]; }).filter(function (x) { return x[1]; }).map(function (x) { return x.join(" "); }).join(", ") + ", ETF·종목 " + hs.length + "개" + (w ? ", 평균 <b class=\"" + (Number(Math.abs(s / w * 100).toFixed(1)) === 0 ? "" : s > 0 ? "up" : "down") + "\">" + pct(s / w) + "</b>" : "") + (B.sample ? ' <span class="accent">(예시)</span>' : "") : "첫 발표를 등록하면 여기에 나타납니다";
     if (B && B.generated) { var d = new Date(B.generated), p2 = function (n) { return String(n).padStart(2, "0"); }; $("gen").textContent = "자료 생성 " + d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes()); }
   }
   var all = function () { econ(); dash(); };

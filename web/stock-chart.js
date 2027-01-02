@@ -158,10 +158,10 @@
     }
     function readout() {
       if (!opt.readout || !rows.length) return;
-      var i = hover === null ? rows.length - 1 : hover, r = rows[i], p = rows[i - 1], f = function (v) { return price(v); };
-      var t = (hover === null ? "최근: " : "") + iso(r[0]) + (res === "w" ? " 주" : "") + " · 시 " + f(r[1]) + " · 고 " + f(r[2]) + " · 저 " + f(r[3]) + " · 종 " + f(r[4]) + (p ? " · " + (res === "w" ? "전주" : "전일") + " 대비 " + pct(r[4] / p[4] - 1) : "");
-      if (opt.entry && opt.entry.c && r[0] > num(opt.entry.d)) t += " · 설정 이후 " + pct(r[4] / opt.entry.c - 1);
-      opt.readout.textContent = t;
+      var i = hover === null ? rows.length - 1 : hover, r = rows[i], p = rows[i - 1], f = function (v) { return price(v); }, tint = function (v) { return '<span class="' + (Math.abs(v) < 0.00005 ? "" : v > 0 ? "up" : "down") + '">' + pct(v) + "</span>"; };   // 오르면 빨강, 내리면 파랑
+      var t = (hover === null ? "최근: " : "") + iso(r[0]) + (res === "w" ? " 주" : "") + " · 시 " + f(r[1]) + " · 고 " + f(r[2]) + " · 저 " + f(r[3]) + " · 종 " + f(r[4]) + (p ? " · " + (res === "w" ? "전주" : "전일") + " 대비 " + tint(r[4] / p[4] - 1) : "");
+      if (opt.entry && opt.entry.c && r[0] > num(opt.entry.d)) t += " · 설정 이후 " + tint(r[4] / opt.entry.c - 1);
+      opt.readout.innerHTML = t;
     }
 
     // ---------- 움직임: 목표 구간을 부드럽게 따라간다 ----------
